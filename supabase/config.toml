@@ -1,0 +1,11 @@
+# Minimal Supabase CLI config. `npx supabase init` can regenerate a fuller one.
+project_id = "course-site"
+
+[db]
+port = 54322
+major_version = 17
+
+[auth.email]
+enable_signup = true
+otp_length = 6
+otp_expiry = 600

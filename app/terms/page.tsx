@@ -1,0 +1,20 @@
+import type { Metadata } from 'next'
+import PolicyPage from '@/components/PolicyPage'
+
+export const metadata: Metadata = { title: 'Terms of use' }
+
+export default function Terms() {
+  return (
+    <PolicyPage title="Terms of use">
+      <p>By buying this course you get a personal, non-transferable licence to watch it on up to two devices.</p>
+      <h2 className="text-xl font-semibold">Sharing and recording</h2>
+      <p>You may not share your login, record the screen, copy, download or redistribute any video or file. Every video carries a watermark with your email address and phone number.</p>
+      <h2 className="text-xl font-semibold">What happens if you break these terms</h2>
+      <p>We may suspend or close the account without a refund. State your exact process here.</p>
+      <h2 className="text-xl font-semibold">Access period</h2>
+      <p>State whether access is for life or for a fixed period.</p>
+      <h2 className="text-xl font-semibold">Governing law</h2>
+      <p>These terms are governed by the laws of India. State the courts that have jurisdiction.</p>
+    </PolicyPage>
+  )
+}

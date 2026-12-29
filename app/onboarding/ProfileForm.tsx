@@ -1,0 +1,33 @@
+'use client'
+
+import { useActionState } from 'react'
+import { saveProfile } from './actions'
+import { INDIAN_STATES } from '@/lib/states'
+
+type P = { name?: string | null; phone?: string | null; state?: string | null; gstin?: string | null }
+
+export default function ProfileForm({ next, initial }: { next: string; initial: P }) {
+  const [state, action, pending] = useActionState(saveProfile, {} as { error?: string })
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="next" value={next} />
+      <div><label className="text-sm font-medium">Full name</label>
+        <input name="name" required className="input" defaultValue={initial.name ?? ''} autoComplete="name" /></div>
+      <div><label className="text-sm font-medium">Phone number</label>
+        <input name="phone" type="tel" required className="input" defaultValue={initial.phone ?? ''} autoComplete="tel" /></div>
+      <div><label className="text-sm font-medium">State (decides GST type on your invoice)</label>
+        <select name="state" required className="input" defaultValue={initial.state ?? ''}>
+          <option value="" disabled>Select your state</option>
+          {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
+        </select></div>
+      <div><label className="text-sm font-medium">GSTIN (optional, for a business invoice)</label>
+        <input name="gstin" className="input uppercase" defaultValue={initial.gstin ?? ''} maxLength={15} /></div>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="marketing" className="mt-1" />
+        <span>Email me reminders and offers about this course (optional)</span>
+      </label>
+      <button className="btn w-full" disabled={pending}>{pending ? 'Saving…' : 'Save and continue'}</button>
+      {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
+    </form>
+  )
+}
