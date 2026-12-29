@@ -67,6 +67,15 @@ begin
   assert not claim_playback(u, '00000000-0000-0000-0000-0000000000e2');
   update playback_locks set last_seen = now() - interval '2 minutes' where user_id = u;
   assert claim_playback(u, '00000000-0000-0000-0000-0000000000e2'); -- stale lock is taken over
+
+  -- Rate limit: 3 allowed per window, the 4th is refused, a new window resets.
+  assert rate_limit_hit('t:k', 3, 60);
+  assert rate_limit_hit('t:k', 3, 60);
+  assert rate_limit_hit('t:k', 3, 60);
+  assert not rate_limit_hit('t:k', 3, 60);
+  update rate_limits set window_start = now() - interval '2 minutes' where key = 't:k';
+  assert rate_limit_hit('t:k', 3, 60);
+  assert (purge_old_data() ->> 'rate_limits')::int = 0;
 end $$;
 
 rollback;

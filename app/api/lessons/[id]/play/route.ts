@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { getUser } from '@/lib/auth'
 import { decideAccess } from '@/lib/access'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
+import { captureError } from '@/lib/log'
 
 const fail = (error: string, status: number) => Response.json({ error }, { status })
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -23,7 +24,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
   if (lesson.is_preview) {
     // Previews need no login, so limit them by IP address.
-    if (!rateLimit(`preview:${clientIp(h)}`, 30, 3_600_000)) return fail('too_many_requests', 429)
+    if (!(await rateLimit(`preview:${clientIp(h)}`, 30, 3_600_000))) return fail('too_many_requests', 429)
   } else {
     if (!user) return fail('login_required', 401)
 
@@ -72,7 +73,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     }),
   })
   if (!res.ok) {
-    console.error('[play] VdoCipher OTP failed', res.status)
+    captureError(new Error(`VdoCipher OTP request failed: ${res.status}`), 'play.vdocipher', { lessonId: id, status: res.status })
     return fail('video_unavailable', 502)
   }
 

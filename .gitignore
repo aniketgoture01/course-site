@@ -1,8 +1,11 @@
 node_modules
 .next
 out
-.env*.local
 .env
+.env*.local
+.env.local.bak
+# Real environment profiles hold secrets. Only the *.example files are committed.
+env/*.env
 *.tsbuildinfo
 next-env.d.ts
 .vercel
@@ -12,3 +15,4 @@ supabase/.branches
 *.mp4
 *.mov
 *.mkv
+.DS_Store

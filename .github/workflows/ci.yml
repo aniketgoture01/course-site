@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build (placeholder values, no real services are contacted)
+        run: npm run build
+        env:
+          APP_ENV: local
+          SITE_URL: http://localhost:3000
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_PUBLISHABLE_KEY: ci-placeholder-publishable
+          SUPABASE_SECRET_KEY: ci-placeholder-secret-key
+          RAZORPAY_KEY_ID: rzp_test_placeholder
+          RAZORPAY_KEY_SECRET: ci-placeholder-razorpay-secret
+          RAZORPAY_WEBHOOK_SECRET: ci-placeholder-webhook-secret
+      - name: Make sure no secret reached the browser bundle
+        run: node scripts/check-secrets.mjs
+        env:
+          SUPABASE_SECRET_KEY: ci-placeholder-secret-key
+          RAZORPAY_KEY_SECRET: ci-placeholder-razorpay-secret
+          RAZORPAY_WEBHOOK_SECRET: ci-placeholder-webhook-secret
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true

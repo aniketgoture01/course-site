@@ -1,13 +1,11 @@
 import { db } from '@/lib/db'
 import { sendAbandonedReminder } from '@/lib/notify'
+import { isCronAuthorized } from '@/lib/cron'
 
 // Emails buyers whose order is still 'created' after an hour, once only, and only
 // if they agreed to marketing emails. Triggered by Vercel Cron (see vercel.json).
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
-    return new Response('forbidden', { status: 403 })
-  }
+  if (!isCronAuthorized(req)) return new Response('forbidden', { status: 403 })
 
   const hourAgo = new Date(Date.now() - 3_600_000).toISOString()
   const dayAgo = new Date(Date.now() - 86_400_000).toISOString()
