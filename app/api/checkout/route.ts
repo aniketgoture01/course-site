@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const user = await getUser()
   if (!user) return fail('login_required', 401)
   if (!user.name || !user.state) return fail('profile_incomplete', 400)
-  if (!rateLimit(`checkout:${user.id}`, 20, 3_600_000)) return fail('too_many_requests', 429)
+  if (!(await rateLimit(`checkout:${user.id}`, 20, 3_600_000))) return fail('too_many_requests', 429)
 
   // Only the course slug and an optional coupon code come from the browser.
   // The price is always read from the database.

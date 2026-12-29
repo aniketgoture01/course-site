@@ -1,4 +1,5 @@
 import 'server-only'
+import { isLocal } from '@/lib/app-env'
 
 type Mail = { to: string; subject: string; html: string; text?: string }
 
@@ -10,6 +11,11 @@ export async function sendEmail(mail: Mail): Promise<boolean> {
   try {
     const key = process.env.EMAIL_API_KEY
     const from = process.env.EMAIL_FROM
+    // Local development without a Resend key: print the email instead of sending it.
+    if (isLocal() && (!key || !from)) {
+      console.log(`[email:local] to=${mail.to} subject="${mail.subject}"\n${mail.text ?? mail.html}`)
+      return true
+    }
     if (!key || !from) {
       console.error('[email] EMAIL_API_KEY or EMAIL_FROM missing; skipped:', mail.subject)
       return false

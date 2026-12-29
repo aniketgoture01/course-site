@@ -1,11 +1,54 @@
-# Minimal Supabase CLI config. `npx supabase init` can regenerate a fuller one.
+# Local Supabase (`npm run db:start`, needs Docker). Hosted projects are configured in the dashboard.
 project_id = "course-site"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
 
 [db]
 port = 54322
 major_version = 17
 
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+# Local email catcher: login codes appear at http://127.0.0.1:54324
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.rate_limit]
+email_sent = 1000
+
 [auth.email]
 enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
 otp_length = 6
 otp_expiry = 600
+
+# Show the 6-digit code instead of a link. Mirror this in the hosted dashboard templates.
+[auth.email.template.magic_link]
+subject = "Your login code"
+content_path = "./supabase/templates/otp.html"
+
+[auth.email.template.confirmation]
+subject = "Your login code"
+content_path = "./supabase/templates/otp.html"

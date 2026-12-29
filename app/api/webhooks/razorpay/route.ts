@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { isValidSignature } from '@/lib/webhook'
 import { sendWelcome, sendRefund } from '@/lib/notify'
+import { captureError } from '@/lib/log'
 
 export async function POST(req: Request) {
   const raw = await req.text() // verify the raw text before parsing
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
       p_payment: payment.id, p_amount: payment.amount,
     })
     if (error) {
-      console.error('[webhook] fulfil_order failed', error.message)
+      captureError(error, 'webhook.fulfil_order', { eventId, rzpOrder })
       return new Response('retry', { status: 500 })
     }
     if (data === 'enrolled') await sendWelcome(rzpOrder) // logs its own errors
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
       p_refunded: payment.amount_refunded,
     })
     if (error) {
-      console.error('[webhook] refund_order failed', error.message)
+      captureError(error, 'webhook.refund_order', { eventId, rzpOrder: payment.order_id })
       return new Response('retry', { status: 500 })
     }
     if (data === 'revoked') await sendRefund(payment.order_id)

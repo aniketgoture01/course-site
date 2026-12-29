@@ -3,18 +3,22 @@ import Link from 'next/link'
 import Script from 'next/script'
 import './globals.css'
 import { site, siteUrl } from '@/lib/site'
+import { isProduction } from '@/lib/app-env'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: site.name, template: `%s | ${site.name}` },
   description: site.subheadline,
-  openGraph: { title: site.name, description: site.subheadline, type: 'website', images: ['/og.png'] },
+  // Add app/opengraph-image.png and Next.js picks it up as the share image automatically.
+  openGraph: { title: site.name, description: site.subheadline, type: 'website' },
+  ...(isProduction() ? {} : { robots: { index: false, follow: false } }),
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const ga = process.env.GA_ID
-  const pixel = process.env.META_PIXEL_ID
+  // Analytics load on the live site only, so test traffic never pollutes the numbers.
+  const ga = isProduction() ? process.env.GA_ID : undefined
+  const pixel = isProduction() ? process.env.META_PIXEL_ID : undefined
   return (
     <html lang="en">
       <body>

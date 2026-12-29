@@ -1,11 +1,12 @@
 import 'server-only'
+import { db } from '@/lib/db'
 
-// In-memory sliding window. It protects one server instance only: on Vercel
-// each warm function keeps its own counts. That is enough to blunt casual abuse;
-// for hard guarantees swap this for Redis (for example Upstash) behind the same API.
+// Primary store: Postgres (`rate_limit_hit`), shared by every server instance.
+// If the database call itself fails we fall back to an in-memory window, so a
+// database blip never locks everyone out of logging in.
 const hits = new Map<string, number[]>()
 
-export function rateLimit(key: string, max: number, windowMs: number): boolean {
+function memoryLimit(key: string, max: number, windowMs: number): boolean {
   const now = Date.now()
   const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs)
   if (recent.length >= max) {
@@ -18,6 +19,20 @@ export function rateLimit(key: string, max: number, windowMs: number): boolean {
     for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k)
   }
   return true
+}
+
+/** Returns true if the action is allowed. */
+export async function rateLimit(key: string, max: number, windowMs: number): Promise<boolean> {
+  try {
+    const { data, error } = await db.rpc('rate_limit_hit', {
+      p_key: key, p_max: max, p_window_seconds: Math.ceil(windowMs / 1000),
+    })
+    if (!error && typeof data === 'boolean') return data
+    console.error('[rate-limit] database check failed, using memory:', error?.message)
+  } catch (err) {
+    console.error('[rate-limit] database unreachable, using memory:', err)
+  }
+  return memoryLimit(key, max, windowMs)
 }
 
 export function clientIp(h: Headers): string {

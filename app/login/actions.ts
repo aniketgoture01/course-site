@@ -20,7 +20,7 @@ export async function sendCode(_prev: LoginState, form: FormData): Promise<Login
   const email = parsed.data
 
   const ip = clientIp(await headers())
-  if (!rateLimit(`otp-email:${email}`, 5, 3_600_000) || !rateLimit(`otp-ip:${ip}`, 20, 3_600_000)) {
+  if (!(await rateLimit(`otp-email:${email}`, 5, 3_600_000)) || !(await rateLimit(`otp-ip:${ip}`, 20, 3_600_000))) {
     return { step: 'email', email, error: 'Too many attempts. Please wait a while and try again.' }
   }
 
@@ -38,7 +38,7 @@ export async function verifyCode(prev: LoginState, form: FormData): Promise<Logi
   if (!/^\d{6}$/.test(token)) return { step: 'code', email, error: 'Enter the 6-digit code.' }
 
   const ip = clientIp(await headers())
-  if (!rateLimit(`verify:${email}`, 10, 900_000) || !rateLimit(`verify-ip:${ip}`, 40, 900_000)) {
+  if (!(await rateLimit(`verify:${email}`, 10, 900_000)) || !(await rateLimit(`verify-ip:${ip}`, 40, 900_000))) {
     return { step: 'code', email, error: 'Too many attempts. Please wait and try again.' }
   }
 
