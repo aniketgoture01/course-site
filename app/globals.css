@@ -7,6 +7,8 @@ body { @apply flex min-h-screen flex-col bg-emerald-50 text-slate-900 antialiase
 .input { @apply w-full rounded-lg border border-slate-300 px-3 py-2 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100; }
 .card { @apply rounded-xl border border-slate-200 bg-white p-5; }
 .card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-md; }
+.page-title { @apply text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl; }
+.page-title::after { content: ""; display: block; margin-top: 0.6rem; height: 0.25rem; width: 2.75rem; border-radius: 9999px; background: linear-gradient(90deg, #059669, #6ee7b7); }
 .faq summary { list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq .chevron { transition: transform 150ms; }

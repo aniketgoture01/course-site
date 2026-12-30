@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Script from 'next/script'
 import './globals.css'
 import SiteHeader from '@/components/SiteHeader'
+import { listPublishedCourses } from '@/lib/catalog'
 import { site, siteUrl } from '@/lib/site'
 import { isProduction } from '@/lib/app-env'
 
@@ -16,14 +17,17 @@ export const metadata: Metadata = {
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Analytics load on the live site only, so test traffic never pollutes the numbers.
   const ga = isProduction() ? process.env.GA_ID : undefined
   const pixel = isProduction() ? process.env.META_PIXEL_ID : undefined
+  const courses = await listPublishedCourses()
+    .then((list) => list.map((course) => ({ slug: course.slug, title: course.title })))
+    .catch(() => [])
   return (
     <html lang="en">
       <body>
-        <SiteHeader />
+        <SiteHeader courses={courses} />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-emerald-100 bg-white py-8 text-sm text-slate-600">
           <div className="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4">
