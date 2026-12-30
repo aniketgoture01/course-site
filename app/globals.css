@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 :root { color-scheme: light; }
-body { @apply bg-white text-slate-900 antialiased; }
-.btn { @apply inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50; }
-.btn-ghost { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2 font-medium hover:bg-slate-50; }
-.input { @apply w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500; }
-.card { @apply rounded-xl border border-slate-200 p-5; }
+body { @apply flex min-h-screen flex-col bg-emerald-50 text-slate-900 antialiased; }
+.btn { @apply inline-flex items-center justify-center rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white transition duration-150 hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98] disabled:transform-none disabled:opacity-50; }
+.btn-ghost { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2 font-medium transition duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98] disabled:transform-none; }
+.input { @apply w-full rounded-lg border border-slate-300 px-3 py-2 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100; }
+.card { @apply rounded-xl border border-slate-200 bg-white p-5; }
+.card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-md; }
+.faq summary { list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq .chevron { transition: transform 150ms; }
+.faq[open] .chevron { transform: rotate(180deg); }

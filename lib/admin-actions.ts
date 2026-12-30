@@ -28,6 +28,26 @@ export const adminActions: Record<string, Handler> = {
     }).eq('id', str(f, 'id')))
   },
 
+  async 'course-create'(f) {
+    const slug = str(f, 'slug').toLowerCase()
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new Error('Slug must be lowercase words separated by hyphens, like portrait-lighting')
+    }
+    const title = str(f, 'title')
+    if (!title) throw new Error('Title is required')
+    const price = Math.round(Number(str(f, 'price_rupees')) * 100)
+    if (!Number.isFinite(price) || price < 0) throw new Error('Price must be a number')
+    const { error } = await db.from('courses').insert({
+      slug, title,
+      description: str(f, 'description') || null,
+      price_paise: price,
+      gst_percent: Number(str(f, 'gst_percent') || 18),
+      is_published: f.get('is_published') === 'on',
+    })
+    if (error?.code === '23505') throw new Error('A course with that slug already exists')
+    if (error) throw new Error(error.message)
+  },
+
   async 'module-save'(f) {
     const row = { course_id: str(f, 'course_id'), title: str(f, 'title'), position: int(f, 'position') }
     must(str(f, 'id') ? await db.from('modules').update(row).eq('id', str(f, 'id')) : await db.from('modules').insert(row))

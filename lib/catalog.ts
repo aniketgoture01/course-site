@@ -23,6 +23,34 @@ export type Catalog = {
 
 export const COURSE_SLUG = process.env.COURSE_SLUG || 'sample-course'
 
+export type CourseCard = {
+  id: string
+  slug: string
+  title: string
+  description: string | null
+  price_paise: number
+  gst_percent: number
+  lessonCount: number
+}
+
+/** Every published course, for the homepage catalog. */
+export async function listPublishedCourses(): Promise<CourseCard[]> {
+  const { data } = await db
+    .from('courses')
+    .select('id, slug, title, description, price_paise, gst_percent, modules(lessons(id))')
+    .eq('is_published', true)
+    .order('title')
+  return (data ?? []).map((c: any) => ({
+    id: c.id,
+    slug: c.slug,
+    title: c.title,
+    description: c.description,
+    price_paise: c.price_paise,
+    gst_percent: Number(c.gst_percent),
+    lessonCount: (c.modules ?? []).reduce((n: number, m: any) => n + (m.lessons?.length ?? 0), 0),
+  }))
+}
+
 /**
  * Course, modules and lessons for display. `vdocipher_id` is never selected:
  * it must not reach page data. Pass includeUnpublished only from admin code.

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import Script from 'next/script'
 import './globals.css'
+import SiteHeader from '@/components/SiteHeader'
 import { site, siteUrl } from '@/lib/site'
 import { isProduction } from '@/lib/app-env'
 
@@ -22,17 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <header className="border-b border-slate-200">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="font-bold">{site.name}</Link>
-            <div className="flex gap-4 text-sm">
-              <Link href="/my-courses">My courses</Link>
-              <Link href="/account">Account</Link>
-            </div>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer className="mt-16 border-t border-slate-200 py-8 text-sm text-slate-600">
+        <SiteHeader />
+        <main className="flex-1">{children}</main>
+        <footer className="border-t border-emerald-100 bg-white py-8 text-sm text-slate-600">
           <div className="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4">
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>

@@ -41,7 +41,7 @@ export default async function AccountPage() {
         {(orders ?? []).length === 0 && <p className="text-sm text-slate-600">No orders yet.</p>}
         <ul className="space-y-2">
           {(orders ?? []).map((o: any) => (
-            <li key={o.id} className="card flex items-center justify-between gap-3 text-sm">
+            <li key={o.id} className="card card-hover flex items-center justify-between gap-3 text-sm">
               <div>
                 <p className="font-medium">{o.courses.title}</p>
                 <p className="text-slate-500">{new Date(o.created_at).toLocaleDateString('en-IN')} · {formatINR(o.total_paise)} · {o.status}</p>

@@ -3,9 +3,10 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { requireUser } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { getCatalog, flattenLessons, formatDuration } from '@/lib/catalog'
+import { getCatalog, flattenLessons } from '@/lib/catalog'
 import { getEnrollment, getProgress } from '@/lib/student'
 import LessonPlayer from '@/components/LessonPlayer'
+import LessonNav from '@/components/LessonNav'
 
 export const metadata: Metadata = { title: 'Lesson', robots: { index: false } }
 
@@ -54,27 +55,20 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         )}
       </div>
 
-      <aside className="space-y-4">
-        {catalog.modules.map((m) => (
-          <div key={m.id}>
-            <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-slate-500">{m.title}</h2>
-            <ul className="space-y-1">
-              {m.lessons.map((l) => (
-                <li key={l.id}>
-                  <Link
-                    href={`/learn/${slug}/${l.id}`}
-                    className={`flex items-center gap-2 rounded px-2 py-2 text-sm hover:bg-slate-50 ${l.id === lesson.id ? 'bg-indigo-50 font-medium' : ''}`}
-                  >
-                    <span className="w-4 text-green-600">{progress.get(l.id)?.completed ? '✓' : ''}</span>
-                    <span className="flex-1">{l.title}</span>
-                    <span className="text-xs text-slate-500">{formatDuration(l.duration_seconds)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </aside>
+      <LessonNav
+        slug={slug}
+        currentId={lesson.id}
+        modules={catalog.modules.map((m) => ({
+          id: m.id,
+          title: m.title,
+          lessons: m.lessons.map((l) => ({
+            id: l.id,
+            title: l.title,
+            duration_seconds: l.duration_seconds,
+            completed: Boolean(progress.get(l.id)?.completed),
+          })),
+        }))}
+      />
     </div>
   )
 }

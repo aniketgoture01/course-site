@@ -1,72 +1,33 @@
+import Link from 'next/link'
 import { requireAdmin } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { AdminForm, Flash, Hidden } from '@/components/AdminUI'
 
-export default async function AdminLessons({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+export default async function AdminLessons() {
   await requireAdmin()
-  const sp = await searchParams
-  // Admin pages may read vdocipher_id: they are admin-only and never sent to students.
   const { data: courses } = await db.from('courses')
-    .select('id, title, modules(id, title, position, lessons(id, title, vdocipher_id, duration_seconds, position, is_preview))')
+    .select('id, title, slug, modules(lessons(id))')
     .order('title')
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <h1 className="text-xl font-bold">Lessons</h1>
-      <Flash {...sp} />
-      {(courses ?? []).map((c: any) => (
-        <section key={c.id} className="space-y-6">
-          <h2 className="text-lg font-semibold">{c.title}</h2>
-
-          {[...(c.modules ?? [])].sort((a: any, b: any) => a.position - b.position).map((m: any) => (
-            <div key={m.id} className="card space-y-3">
-              <AdminForm action="module-save" className="flex gap-2">
-                <Hidden name="id" value={m.id} /><Hidden name="course_id" value={c.id} />
-                <input name="title" className="input" defaultValue={m.title} required />
-                <input name="position" type="number" className="input w-24" defaultValue={m.position} required />
-                <button className="btn-ghost">Save module</button>
-              </AdminForm>
-
-              {[...(m.lessons ?? [])].sort((a: any, b: any) => a.position - b.position).map((l: any) => (
-                <div key={l.id} className="flex flex-wrap items-center gap-2 border-t pt-3">
-                  <AdminForm action="lesson-save" className="flex flex-1 flex-wrap items-center gap-2">
-                    <Hidden name="id" value={l.id} /><Hidden name="module_id" value={m.id} />
-                    <input name="title" className="input min-w-40 flex-1" defaultValue={l.title} required />
-                    <input name="vdocipher_id" className="input w-48" defaultValue={l.vdocipher_id} placeholder="VdoCipher video ID" required />
-                    <input name="duration_seconds" type="number" className="input w-24" defaultValue={l.duration_seconds ?? ''} placeholder="secs" />
-                    <input name="position" type="number" className="input w-20" defaultValue={l.position} required />
-                    <label className="text-sm"><input type="checkbox" name="is_preview" defaultChecked={l.is_preview} /> Preview</label>
-                    <button className="btn-ghost">Save</button>
-                  </AdminForm>
-                  <AdminForm action="lesson-move" className="flex gap-1">
-                    <Hidden name="id" value={l.id} />
-                    <button name="dir" value="up" className="btn-ghost px-2" aria-label="Move up">↑</button>
-                    <button name="dir" value="down" className="btn-ghost px-2" aria-label="Move down">↓</button>
-                  </AdminForm>
-                  <AdminForm action="lesson-delete"><Hidden name="id" value={l.id} /><button className="btn-ghost text-red-600">Delete</button></AdminForm>
-                </div>
-              ))}
-
-              <AdminForm action="lesson-save" className="flex flex-wrap items-center gap-2 border-t pt-3">
-                <Hidden name="module_id" value={m.id} />
-                <input name="title" className="input min-w-40 flex-1" placeholder="New lesson title" required />
-                <input name="vdocipher_id" className="input w-48" placeholder="VdoCipher video ID" required />
-                <input name="duration_seconds" type="number" className="input w-24" placeholder="secs" />
-                <input name="position" type="number" className="input w-20" defaultValue={(m.lessons?.length ?? 0) + 1} required />
-                <label className="text-sm"><input type="checkbox" name="is_preview" /> Preview</label>
-                <button className="btn">Add lesson</button>
-              </AdminForm>
+      <p className="text-sm text-slate-500">Choose the course whose lessons you want to add, edit, or delete.</p>
+      {(courses ?? []).length === 0 && <p className="text-sm text-slate-500">No courses yet. Create one on the Course page first.</p>}
+      <div className="grid gap-3">
+        {(courses ?? []).map((c: any) => {
+          const lessonCount = (c.modules ?? []).reduce((n: number, m: any) => n + (m.lessons?.length ?? 0), 0)
+          const moduleCount = c.modules?.length ?? 0
+          return (
+            <div key={c.id} className="card card-hover flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-semibold">{c.title}</h2>
+                <p className="text-sm text-slate-500">{moduleCount} {moduleCount === 1 ? 'module' : 'modules'} · {lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</p>
+              </div>
+              <Link href={`/admin/lessons/${c.id}`} className="btn">Edit lessons</Link>
             </div>
-          ))}
-
-          <AdminForm action="module-save" className="flex gap-2">
-            <Hidden name="course_id" value={c.id} />
-            <input name="title" className="input" placeholder="New module title" required />
-            <input name="position" type="number" className="input w-24" defaultValue={(c.modules?.length ?? 0) + 1} required />
-            <button className="btn">Add module</button>
-          </AdminForm>
-        </section>
-      ))}
+          )
+        })}
+      </div>
     </div>
   )
 }
