@@ -22,27 +22,61 @@ export default async function MyCourses() {
     const lessons = flattenLessons(catalog)
     const progress = await getProgress(user.id, lessons.map((l) => l.id))
     const done = lessons.filter((l) => progress.get(l.id)?.completed).length
-    cards.push({ catalog, percent: lessons.length ? Math.round((done / lessons.length) * 100) : 0 })
+    cards.push({
+      catalog,
+      done,
+      total: lessons.length,
+      percent: lessons.length ? Math.round((done / lessons.length) * 100) : 0,
+    })
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <div className="mx-auto max-w-2xl px-4 py-12">
       <h1 className="text-2xl font-bold">My courses</h1>
-      {cards.length === 0 && (
-        <p className="mt-6 text-slate-600">You are not enrolled in any course yet. <Link href="/" className="underline">See the course</Link>.</p>
-      )}
-      <div className="mt-6 space-y-4">
-        {cards.map(({ catalog, percent }) => (
-          <div key={catalog.course.id} className="card card-hover flex items-center justify-between gap-4">
-            <div className="min-w-0 flex-1">
-              <h2 className="font-semibold">{catalog.course.title}</h2>
-              <ProgressBar percent={percent} />
-              <p className="mt-1 text-sm text-slate-600">{percent}% complete</p>
-            </div>
-            <Link href={`/learn/${catalog.course.slug}`} className="btn">{percent > 0 ? 'Continue' : 'Start'}</Link>
+      <p className="mt-1 text-sm text-slate-600">
+        {cards.length === 0 ? 'Courses you buy will show up here.' : 'Pick up where you left off.'}
+      </p>
+
+      {cards.length === 0 ? (
+        <section className="card mt-6 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-800" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v14.5A1.5 1.5 0 0 1 18.5 20H6.5A2.5 2.5 0 0 1 4 17.5v-11Z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" />
+            </svg>
           </div>
-        ))}
-      </div>
+          <h2 className="mt-4 text-lg font-semibold">No courses yet</h2>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">
+            Buy a course and it will appear here, with your progress and a button to start watching.
+          </p>
+          <Link href="/" className="btn mt-5">Browse courses</Link>
+        </section>
+      ) : (
+        <div className="mt-6 space-y-4">
+          {cards.map(({ catalog, done, total, percent }) => (
+            <article key={catalog.course.id} className="card">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold">{catalog.course.title}</h2>
+                  {catalog.course.description && (
+                    <p className="mt-1 line-clamp-2 text-sm text-slate-600">{catalog.course.description}</p>
+                  )}
+                </div>
+                <Link href={`/learn/${catalog.course.slug}`} className="btn shrink-0">
+                  {percent > 0 ? 'Continue' : 'Start'}
+                </Link>
+              </div>
+              <div className="mt-4">
+                <div className="flex justify-between text-sm text-slate-600">
+                  <span>{done} of {total} lessons</span>
+                  <span>{percent}%</span>
+                </div>
+                <ProgressBar percent={percent} />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
