@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { getCatalog, flattenLessons } from '@/lib/catalog'
 import { decideAccess } from '@/lib/access'
 import { getProgress } from '@/lib/student'
+import ProgressBar from '@/components/ProgressBar'
 
 export const metadata: Metadata = { title: 'My courses', robots: { index: false } }
 
@@ -32,10 +33,10 @@ export default async function MyCourses() {
       )}
       <div className="mt-6 space-y-4">
         {cards.map(({ catalog, percent }) => (
-          <div key={catalog.course.id} className="card flex items-center justify-between gap-4">
+          <div key={catalog.course.id} className="card card-hover flex items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
               <h2 className="font-semibold">{catalog.course.title}</h2>
-              <div className="mt-2 h-2 rounded bg-slate-100"><div className="h-2 rounded bg-indigo-600" style={{ width: `${percent}%` }} /></div>
+              <ProgressBar percent={percent} />
               <p className="mt-1 text-sm text-slate-600">{percent}% complete</p>
             </div>
             <Link href={`/learn/${catalog.course.slug}`} className="btn">{percent > 0 ? 'Continue' : 'Start'}</Link>

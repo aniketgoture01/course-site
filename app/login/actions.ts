@@ -71,6 +71,8 @@ export async function verifyCode(prev: LoginState, form: FormData): Promise<Logi
 
 export async function signOut() {
   const supabase = await createSupabase()
-  await supabase.auth.signOut()
+  // 'local' ends only this browser's session. The default, 'global', would also log the
+  // student out of their other device. The device_id cookie stays so the device slot is kept.
+  await supabase.auth.signOut({ scope: 'local' })
   redirect('/')
 }

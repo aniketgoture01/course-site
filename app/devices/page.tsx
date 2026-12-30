@@ -32,7 +32,7 @@ export default async function DevicesPage({ searchParams }: { searchParams: Prom
       )}
       <ul className="mt-6 space-y-3">
         {(devices ?? []).map((d: any) => (
-          <li key={d.device_id} className="card flex items-center justify-between gap-4">
+          <li key={d.device_id} className="card card-hover flex items-center justify-between gap-4">
             <div className="min-w-0 text-sm">
               <p className="truncate font-medium">{d.user_agent ?? 'Unknown device'}</p>
               <p className="text-slate-500">

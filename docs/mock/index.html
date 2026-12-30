@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI mock (interactive stand-in, not the real app)</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+  [hidden]{display:none!important}
+  .oxa{overflow-x:auto}.w20{width:5rem}.w24{width:6rem}.w28{width:7rem}.w40{width:10rem}.w48{width:12rem}.minw40{min-width:10rem}
+  .red{color:#dc2626}.top{vertical-align:top}.mono{font-family:ui-monospace,monospace;font-size:.75rem}
+  table{border-collapse:collapse}th{font-weight:500}td,th{padding:.4rem .5rem}
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:1rem}
+  .modal{background:#fff;border-radius:.75rem;max-width:22rem;width:100%;padding:1.25rem}
+  .err{background:#fef2f2;color:#b91c1c;border-radius:.25rem;padding:.75rem;font-size:.875rem;margin-top:.5rem}
+  .ok{background:#f0fdf4;color:#15803d;border-radius:.25rem;padding:.75rem;font-size:.875rem;margin-top:.5rem}
+  .demo{background:#f1f5f9;border:1px dashed #94a3b8;border-radius:.5rem;padding:.75rem;font-size:.8rem;color:#334155;margin-top:1rem}
+  .demo select,.demo input{border:1px solid #cbd5e1;border-radius:.25rem;padding:.15rem .3rem;background:#fff}
+  @keyframes drift{0%{left:5%;top:10%}25%{left:55%;top:70%}50%{left:20%;top:45%}75%{left:60%;top:15%}100%{left:5%;top:10%}}
+  .wm{position:absolute;color:rgba(255,255,255,.5);font-size:.8rem;animation:drift 20s linear infinite;pointer-events:none}
+  .bar{height:6px;background:#334155;border-radius:3px;overflow:hidden}.bar>i{display:block;height:100%;background:#6366f1;width:0}
+  .link{text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="bg-amber-100 px-4 py-1 text-center text-xs text-amber-900">Interactive mock for layout and flow review. Data, player and payments are simulated in this page only.</div>
+
+<header class="border-b border-slate-200">
+  <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+    <a href="#home" class="font-bold">Your Course Brand</a>
+    <div class="flex gap-4 text-sm" id="nav"></div>
+  </nav>
+</header>
+
+<!-- ============ SALES PAGE ============ -->
+<main id="home" class="view on pb-24 md:pb-0">
+  <section class="bg-slate-50">
+    <div class="mx-auto max-w-5xl px-4 py-14 text-center">
+      <h1 class="text-3xl font-extrabold md:text-5xl">Learn [the skill] and [the result], at your own pace</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-600">About 15 recorded video lessons with downloadable PDFs and lifetime access.</p>
+      <div class="mx-auto mt-8 max-w-3xl text-left">
+        <div class="relative aspect-video w-full overflow-hidden rounded-lg bg-slate-900" id="trailer">
+          <button class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white" onclick="startTrailer()">
+            <span class="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 text-3xl">▶</span><span class="text-sm">Play free preview</span>
+          </button>
+        </div>
+      </div>
+      <p class="mt-8 text-3xl font-bold" id="homePrice"></p>
+      <a href="#checkout" class="btn mt-4 text-lg">Buy now</a>
+    </div>
+  </section>
+
+  <section class="mx-auto grid max-w-5xl gap-6 px-4 py-12 md:grid-cols-2">
+    <div class="card"><h2 class="mb-2 font-bold">This course is for you if</h2>
+      <ul class="list-inside list-disc space-y-1"><li>Describe the first kind of person who gets the most from this course</li><li>Describe the second kind of person</li></ul></div>
+    <div class="card"><h2 class="mb-2 font-bold">This course is not for you if</h2>
+      <ul class="list-inside list-disc space-y-1"><li>Describe who should not buy</li><li>Describe a second kind of person</li></ul></div>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-4 py-8">
+    <h2 class="mb-4 text-2xl font-bold">Curriculum</h2>
+    <p class="mb-4 text-sm text-slate-600">15 lessons in 3 modules: 2 free previews, 13 paid. Click a lesson to try it.</p>
+    <div id="homeCurr"></div>
+    <p id="currMsg" class="err" hidden></p>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-4 py-8">
+    <h2 class="mb-4 text-2xl font-bold">Your instructor</h2>
+    <div class="flex gap-4"><div class="h-24 w-24 shrink-0 rounded-full bg-slate-200"></div>
+      <div><p class="font-semibold">Instructor name</p><p class="text-slate-600">Write two or three sentences about your experience and the clients you have worked with.</p></div></div>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-4 py-8">
+    <h2 class="mb-4 text-2xl font-bold">Frequently asked questions</h2>
+    <div class="space-y-2">
+      <details class="card"><summary class="font-medium">Which devices can I use?</summary><p class="mt-2 text-slate-600">Phones, tablets and computers. Each account works on up to two devices.</p></details>
+      <details class="card"><summary class="font-medium">Can I download the videos?</summary><p class="mt-2 text-slate-600">No. Videos are DRM-protected and stream only on this site.</p></details>
+    </div>
+  </section>
+
+  <a href="#" class="fixed bottom-20 right-4 rounded-full bg-green-500 px-4 py-3 font-semibold text-white shadow-lg md:bottom-4">WhatsApp us</a>
+  <div class="fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-slate-200 bg-white p-3 md:hidden">
+    <span class="font-bold" id="stickyPrice"></span><a href="#checkout" class="btn flex-1">Buy now</a>
+  </div>
+</main>
+
+<!-- ============ LOGIN ============ -->
+<main id="login" class="view">
+  <div class="mx-auto max-w-sm px-4 py-16">
+    <h1 class="mb-6 text-2xl font-bold">Log in or create an account</h1>
+    <div id="step1">
+      <label class="block text-sm font-medium">Email address</label>
+      <input id="email" type="email" class="input mt-1" value="student@example.com">
+      <button class="btn mt-4 w-full" onclick="sendCode()">Email me a code</button>
+    </div>
+    <div id="step2" hidden>
+      <p class="text-sm text-slate-600">We sent a 6-digit code to <strong id="sentTo"></strong>. <span class="link" onclick="sendCode(true)">Send again</span></p>
+      <input id="code" inputmode="numeric" maxlength="6" class="input mt-3 text-center text-2xl tracking-[0.5em]" placeholder="------">
+      <button class="btn mt-4 w-full" onclick="verifyCode()">Log in</button>
+    </div>
+    <p id="loginMsg" class="err" hidden></p>
+    <div class="demo">
+      <b>Try it:</b> the correct code is <code>123456</code>; anything else is rejected. Press "Send again" 5 times to hit the email rate limit.<br>
+      <label><input type="checkbox" id="isAdmin"> Log in as an <b>admin</b> (a student opening #admin gets the 404 page)</label><br>
+      <label><input type="checkbox" id="enrolled" checked> Already <b>enrolled</b> (untick to see the redirect to checkout)</label><br>
+      <label><input type="checkbox" id="thirdDevice"> Pretend this is a <b>third device</b> (account already has 2)</label>
+    </div>
+  </div>
+</main>
+
+<!-- ============ DEVICES ============ -->
+<main id="devices" class="view">
+  <div class="mx-auto max-w-xl px-4 py-12">
+    <h1 class="text-2xl font-bold" id="devTitle">Device limit reached</h1>
+    <p class="mt-2 text-slate-600">Each account works on up to two devices. <span id="devHint">Remove one below to use this device.</span></p>
+    <p id="devMsg" class="err" hidden></p>
+    <ul class="mt-6 space-y-3" id="devList"></ul>
+    <a href="#learn" class="btn mt-6" id="devContinue" hidden>Continue</a>
+    <div class="demo">Allowed: 2 removals in 30 days. The third attempt shows the "contact support" message.</div>
+  </div>
+</main>
+
+<!-- ============ ONBOARDING ============ -->
+<main id="onboarding" class="view">
+  <div class="mx-auto max-w-sm px-4 py-12">
+    <h1 class="mb-1 text-2xl font-bold">Tell us about you</h1>
+    <p class="mb-6 text-sm text-slate-600">Used for your invoice and your video watermark.</p>
+    <div class="space-y-4">
+      <div><label class="text-sm font-medium">Full name</label><input class="input" value="Asha Patil"></div>
+      <div><label class="text-sm font-medium">Phone number</label><input class="input" value="+91 98765 43210"></div>
+      <div><label class="text-sm font-medium">State (decides GST type on your invoice)</label><select class="input"><option>Maharashtra</option></select></div>
+      <div><label class="text-sm font-medium">GSTIN (optional, for a business invoice)</label><input class="input"></div>
+      <label class="flex items-start gap-2 text-sm"><input type="checkbox" class="mt-1"><span>Email me reminders and offers about this course (optional)</span></label>
+      <a href="#checkout" class="btn w-full">Save and continue</a>
+    </div>
+  </div>
+</main>
+
+<!-- ============ CHECKOUT ============ -->
+<main id="checkout" class="view">
+  <div class="mx-auto max-w-md px-4 py-12">
+    <h1 class="text-2xl font-bold">Sample Course</h1>
+    <dl class="card mt-6 space-y-2 text-sm" id="breakdown"></dl>
+    <p class="mt-2 text-xs text-slate-500">A coupon is applied before GST and reduces the total shown here.</p>
+    <div class="mt-6 space-y-3">
+      <div class="flex gap-2"><input class="input" id="coupon" placeholder="Coupon code (optional)" style="text-transform:uppercase"><button class="btn-ghost" onclick="applyCoupon()">Apply</button></div>
+      <button class="btn w-full" id="payBtn" onclick="openRazorpay()"></button>
+      <p id="payMsg" class="err" hidden></p><p id="couponMsg" class="ok" hidden></p>
+    </div>
+    <p class="mt-4 text-xs text-slate-500">Logged in as student@example.com. Payments are processed by Razorpay.</p>
+    <div class="demo"><b>Try coupons:</b> <code>SAVE10</code> (10%) · <code>FLAT200</code> (₹200 off) · <code>FREE</code> (bigger than the price) · <code>EXPIRED</code> · <code>USEDUP</code> · anything else. Discount comes off before GST, as in <code>lib/pricing.ts</code>.</div>
+  </div>
+</main>
+
+<!-- ============ ORDER ============ -->
+<main id="order" class="view">
+  <div class="mx-auto max-w-md px-4 py-12">
+    <h1 class="mb-6 text-2xl font-bold">Sample Course</h1>
+    <div class="card text-center" id="orderPending">
+      <p class="font-semibold">Confirming your payment…</p>
+      <p class="mt-2 text-sm text-slate-600" id="orderWait"></p>
+    </div>
+    <div class="card text-center" id="orderPaid" hidden>
+      <p class="text-lg font-semibold text-green-700">Payment received. You are enrolled.</p>
+      <a href="#learn" class="btn mt-4">Start learning</a>
+      <p class="mt-3 text-sm"><a class="underline" href="#" onclick="alert('The real app returns a PDF tax invoice here.');return false">Download invoice</a></p>
+    </div>
+    <div class="demo">Polls every 2 seconds. Access comes only from the (simulated) webhook, never from the success click.</div>
+  </div>
+</main>
+
+<!-- ============ LESSON ============ -->
+<main id="learn" class="view">
+  <div class="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[1fr_320px]">
+    <div class="min-w-0">
+      <div class="relative aspect-video w-full overflow-hidden rounded-lg bg-slate-900" id="lessonBox"></div>
+      <p id="lessonErr" class="err" hidden></p>
+      <h1 class="mt-4 text-xl font-bold" id="lessonTitle"></h1>
+      <div class="mt-4 flex justify-between gap-3"><button class="btn-ghost" onclick="go(-1)">← Previous</button><button class="btn" onclick="go(1)">Next →</button></div>
+      <div class="demo">
+        <b>Simulate what the server answers when you press Play:</b><br>
+        <select id="playResult">
+          <option value="ok">Enrolled, all fine</option>
+          <option value="login_required">Logged out (401)</option>
+          <option value="not_enrolled">Not enrolled (403)</option>
+          <option value="device_limit">Third device (403)</option>
+          <option value="playing_elsewhere">Playing on another device (409)</option>
+          <option value="too_many_requests">Over 60 plays this hour (429)</option>
+          <option value="video_unavailable">VdoCipher down (502)</option>
+        </select>
+        <div style="margin-top:.4rem">Video clock runs 30x faster here so progress saving is visible.
+          <button class="btn-ghost" style="padding:.1rem .5rem" onclick="otherDevice()">Start on another device</button></div>
+        <div style="margin-top:.4rem" id="saveLog">Progress log: nothing saved yet.</div>
+      </div>
+      <div class="mt-8"><h2 class="font-semibold">Course files</h2><ul class="mt-2 list-inside list-disc text-sm"><li><a class="underline" href="#" onclick="alert('The real app streams the PDF after checking login and enrollment.');return false">Workbook.pdf</a></li></ul></div>
+    </div>
+    <aside class="space-y-4">
+      <div id="sideList"></div>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ ADMIN ============ -->
+<main id="admin" class="view">
+  <div class="mx-auto max-w-5xl px-4 py-8">
+    <nav class="mb-6 flex flex-wrap gap-4 border-b pb-3 text-sm font-medium" id="adminTabs"></nav>
+    <p id="adminMsg" class="ok" hidden></p>
+    <div id="adminBody"></div>
+  </div>
+</main>
+
+<main id="notfound" class="view">
+  <div class="mx-auto max-w-md px-4 py-24 text-center"><h1 class="text-3xl font-bold">404</h1><p class="mt-2 text-slate-600">This page does not exist.</p><a href="#home" class="btn mt-6">Go home</a></div>
+</main>
+
+<!-- ============ ACCOUNT ============ -->
+<main id="account" class="view">
+  <div class="mx-auto max-w-2xl space-y-8 px-4 py-12">
+    <h1 class="text-2xl font-bold">Account</h1>
+    <section class="card text-sm"><h2 class="mb-2 font-semibold">Profile</h2><p>Asha Patil</p><p>student@example.com</p><p>+91 98765 43210</p><p>Maharashtra</p></section>
+    <section><h2 class="mb-2 font-semibold">Devices (2 of 2)</h2><ul class="space-y-1 text-sm"><li>Chrome on macOS</li><li>Safari on iPhone</li></ul><a href="#devices" class="mt-2 inline-block text-sm underline">Manage devices</a></section>
+    <section><h2 class="mb-2 font-semibold">Orders</h2>
+      <div class="card flex items-center justify-between gap-3 text-sm"><div><p class="font-medium">Sample Course</p><p class="text-slate-500">29/12/2026 · ₹1,178.82 · paid</p></div><a class="btn-ghost" href="#">Invoice</a></div></section>
+    <button class="btn-ghost" id="logoutBtn" onclick="logout()">Log out</button>
+  </div>
+</main>
+
+<!-- Razorpay mock -->
+<div class="overlay" id="rzp" hidden>
+  <div class="modal">
+    <p class="text-xs text-slate-500">Razorpay Checkout (test mode, simulated)</p>
+    <p class="mt-1 text-lg font-bold" id="rzpAmt"></p>
+    <p class="mt-3 text-sm text-slate-600">Choose the outcome to simulate:</p>
+    <button class="btn mt-3 w-full" onclick="rzpResult(true)">Pay successfully</button>
+    <button class="btn-ghost mt-2 w-full" onclick="rzpResult(false)">Fail the payment</button>
+    <button class="btn-ghost mt-2 w-full" onclick="rzpClose()">Close the window</button>
+  </div>
+</div>
+
+<footer class="mt-16 border-t border-slate-200 py-8 text-sm text-slate-600">
+  <div class="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4"><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Refund policy</a><a href="#">Contact</a><a href="#">About</a></div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const show = (el, on = true, text) => { el.hidden = !on; if (text != null) el.textContent = text };
+
+/* ---------- pricing: same rules as lib/pricing.ts ---------- */
+const fmt = p => '₹' + (p / 100).toLocaleString('en-IN', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });
+const BASE = 99900, GST = 18;
+function price(c) {
+  let d = 0;
+  if (c) d = c.kind === 'percent' ? Math.round(BASE * Math.min(c.value, 100) / 100) : c.value;
+  d = Math.min(Math.max(d, 0), BASE);
+  const taxable = BASE - d, gst = Math.round(taxable * GST / 100);
+  return { base: BASE, discount: d, taxable, gst, total: taxable + gst };
+}
+const COUPONS = {
+  SAVE10: { kind: 'percent', value: 10 }, FLAT200: { kind: 'fixed', value: 20000 }, FREE: { kind: 'fixed', value: 500000 },
+  EXPIRED: { problem: 'That coupon has expired.' }, USEDUP: { problem: 'That coupon has been fully used.' },
+};
+let applied = null;
+
+const p0 = price(null);
+$('homePrice').innerHTML = `${fmt(p0.base)} <span class="text-base font-normal text-slate-500">+ ${fmt(p0.gst)} GST = ${fmt(p0.total)}</span>`;
+$('stickyPrice').textContent = fmt(p0.total);
+
+function renderCheckout() {
+  const p = price(applied);
+  $('breakdown').innerHTML =
+    `<div class="flex justify-between"><dt>Course fee</dt><dd>${fmt(p.base)}</dd></div>` +
+    (p.discount ? `<div class="flex justify-between text-green-700"><dt>Discount (${applied.code})</dt><dd>− ${fmt(p.discount)}</dd></div>` : '') +
+    `<div class="flex justify-between"><dt>GST @ ${GST}%${p.discount ? ' on ' + fmt(p.taxable) : ''}</dt><dd>${fmt(p.gst)}</dd></div>` +
+    `<div class="flex justify-between border-t pt-2 text-base font-bold"><dt>Total</dt><dd>${fmt(p.total)}</dd></div>`;
+  $('payBtn').textContent = 'Pay ' + fmt(p.total);
+}
+function applyCoupon() {
+  const code = $('coupon').value.trim().toUpperCase();
+  show($('payMsg'), false); show($('couponMsg'), false);
+  if (!code) { applied = null; renderCheckout(); return; }
+  const c = COUPONS[code];
+  if (!c) { applied = null; renderCheckout(); return show($('payMsg'), true, 'That coupon code is not valid.'); }
+  if (c.problem) { applied = null; renderCheckout(); return show($('payMsg'), true, c.problem); }
+  applied = { ...c, code }; renderCheckout();
+  show($('couponMsg'), true, `Coupon ${code} applied.`);
+}
+
+/* ---------- Razorpay mock + order polling ---------- */
+function openRazorpay() {
+  show($('payMsg'), false);
+  const p = price(applied);
+  if (p.total < 100) return show($('payMsg'), true, 'This order cannot be paid online. Please contact support.');
+  $('rzpAmt').textContent = fmt(p.total); show($('rzp'), true);
+}
+const rzpClose = () => show($('rzp'), false);
+function rzpResult(ok) {
+  rzpClose();
+  if (!ok) return show($('payMsg'), true, 'Payment failed. You have not been charged. Please try again.');
+  location.hash = '#order'; startPolling();
+}
+let poll;
+function startPolling() {
+  clearInterval(poll); show($('orderPending'), true); show($('orderPaid'), false);
+  let waited = 0; $('orderWait').textContent = 'This usually takes a few seconds. You can close this page: access is granted once the payment is confirmed.';
+  poll = setInterval(() => {
+    waited += 2;
+    if (waited >= 6) { clearInterval(poll); session.enrolled = true; show($('orderPending'), false); show($('orderPaid'), true); } // "webhook arrived"
+  }, 2000);
+}
+
+/* ---------- session (mirrors requireUser(): logged-out visitors are sent to /login?next=...) ---------- */
+const session = { in: false, next: null, enrolled: false, admin: false };
+const PROTECTED = ['learn', 'account', 'checkout', 'order', 'devices', 'onboarding', 'admin'];
+function renderNav() {
+  $('nav').innerHTML = session.in
+    ? '<a href="#learn">My courses</a><a href="#account">Account</a>' + (session.admin ? '<a href="#admin">Admin</a>' : '') + '<a href="#" onclick="logout();return false">Log out</a>'
+    : '<a href="#login">Log in</a>';
+}
+
+/* ---------- login ---------- */
+let sends = 0;
+function loginMsg(t) { show($('loginMsg'), !!t, t || '') }
+function sendCode(again) {
+  const email = $('email').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return loginMsg('Enter a valid email address.');
+  if (++sends > 5) return loginMsg('Too many attempts. Please wait a while and try again.');
+  $('sentTo').textContent = email; show($('step1'), false); show($('step2'), true); loginMsg(again ? `Code sent again (${sends} of 5 allowed this hour).` : '');
+}
+function verifyCode() {
+  if ($('code').value.replace(/\s/g, '') !== '123456') return loginMsg('That code is wrong or has expired.');
+  loginMsg('');
+  session.in = true; session.enrolled = $('enrolled').checked; session.admin = $('isAdmin').checked; renderNav();
+  if ($('thirdDevice').checked) { devState.registered = false; location.hash = '#devices'; }
+  else { const n = session.next; session.next = null; location.hash = n || '#learn'; }
+}
+function logout() {
+  session.in = false; session.enrolled = false; session.admin = false; session.next = null; sends = 0; renderNav();
+  $('step1').hidden = false; $('step2').hidden = true; $('code').value = '';
+  location.hash = '#home';
+}
+
+/* ---------- devices ---------- */
+const devState = { list: [{ n: 'Chrome on macOS', last: '28/12/2026, 9:14 pm' }, { n: 'Safari on iPhone', last: '29/12/2026, 8:02 am' }], removals: 0, registered: false };
+function renderDevices() {
+  $('devTitle').textContent = devState.registered ? 'Your devices' : 'Device limit reached';
+  show($('devHint'), !devState.registered); show($('devContinue'), devState.registered);
+  $('devList').innerHTML = devState.list.map((d, i) =>
+    `<li class="card flex items-center justify-between gap-4"><div class="min-w-0 text-sm"><p class="font-medium">${d.n}</p><p class="text-slate-500">Last used ${d.last}${d.me ? ' · this device' : ''}</p></div>` +
+    `<button class="btn-ghost text-sm" onclick="removeDevice(${i})">Remove</button></li>`).join('');
+}
+function removeDevice(i) {
+  if (devState.removals >= 2) return show($('devMsg'), true, 'You have already removed 2 devices in the last 30 days. Please contact support to change a device.');
+  devState.removals++; devState.list.splice(i, 1);
+  if (devState.list.length < 2 && !devState.registered) { devState.list.push({ n: 'This browser', last: 'just now', me: true }); devState.registered = true; }
+  show($('devMsg'), false); renderDevices();
+}
+
+/* ---------- player ---------- */
+const MESSAGES = {
+  login_required: 'Please log in to watch this lesson.', not_enrolled: 'You are not enrolled in this course.',
+  device_limit: 'Device limit reached. Remove a device in your account, then try again.',
+  playing_elsewhere: 'This account is playing on another device.', too_many_requests: 'Too many requests. Please wait a few minutes.',
+  video_unavailable: 'The video is unavailable right now. Please try again shortly.',
+};
+const MODULES = ['Module 1: Getting started', 'Module 2: Core techniques', 'Module 3: Going further'];
+// [module, title, seconds, free]
+const LESSONS = [
+  [0,'Welcome and what you will learn',300,1],[0,'Raw materials',624,0],[0,'Tools and setup',540,0],[0,'Your first project, part 1',780,0],[0,'Your first project, part 2',720,0],
+  [1,'Technique overview',420,1],[1,'Technique one',730,0],[1,'Technique two',595,0],[1,'Common mistakes',480,0],[1,'Worked example',900,0],
+  [2,'Planning a real project',660,0],[2,'Pricing and costs',585,0],[2,'Finding customers',640,0],[2,'Case study',840,0],[2,'Next steps',360,0],
+].map(([m, t, d, f], i) => ({ i, m, t, d, f: !!f }));
+let cur = 1, timer = null, playing = false;
+const prog = {};                                   // lesson index -> { pos, done }
+const P = () => (prog[cur] ??= { pos: 0, done: false });
+const L = () => LESSONS[cur];
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let lastSave = 0;
+
+function curriculumHTML(clickFn, showPaidLock) {
+  return MODULES.map((name, mi) => `<h3 class="mb-2 mt-6 font-semibold">${name}</h3><ul class="divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm">` +
+    LESSONS.filter(l => l.m === mi).map(l =>
+      `<li class="flex items-center gap-3 px-3 py-2" style="cursor:pointer" onclick="${clickFn}(${l.i})">` +
+      `<span class="w-4 text-green-600">${prog[l.i]?.done ? '✓' : ''}</span><span class="flex-1">${l.t}</span>` +
+      (l.f ? '<span class="rounded bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700">Free preview</span>'
+           : showPaidLock ? '<span class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">🔒 Paid</span>' : '') +
+      `<span class="w-14 text-right text-xs text-slate-500">${mmss(l.d)}</span></li>`).join('') + '</ul>').join('');
+}
+function renderHome() { $('homeCurr').innerHTML = curriculumHTML('homeClick', true) }
+function homeClick(i) {
+  const l = LESSONS[i];
+  if (l.f) { show($('currMsg'), false); startTrailer(l.t); $('trailer').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  else show($('currMsg'), true, `"${l.t}" is a paid lesson. Buy the course to unlock all 13 paid lessons.`);
+}
+function renderSide() {
+  $('sideList').innerHTML = MODULES.map((name, mi) => `<div><h2 class="mb-1 mt-3 text-sm font-semibold uppercase tracking-wide text-slate-500">${name}</h2><ul class="space-y-1 text-sm">` +
+    LESSONS.filter(l => l.m === mi).map(l =>
+      `<li onclick="selectLesson(${l.i})" class="flex items-center gap-2 rounded px-2 py-2 ${l.i === cur ? 'bg-indigo-50 font-medium' : ''}" style="cursor:pointer">` +
+      `<span class="w-4 text-green-600">${prog[l.i]?.done ? '✓' : ''}</span><span class="flex-1">${l.t}</span>` +
+      `${l.f ? '<span class="text-xs text-indigo-700">Free</span>' : ''}<span class="text-xs text-slate-500">${mmss(l.d)}</span></li>`).join('') + '</ul></div>').join('');
+  $('lessonTitle').textContent = L().t;
+}
+function selectLesson(i) { stopTimer(); playing = false; cur = i; show($('lessonErr'), false); renderSide(); lessonIdle(); }
+function go(d) { const n = cur + d; if (n >= 0 && n < LESSONS.length) selectLesson(n); }
+
+function lessonIdle() {
+  stopTimer(); playing = false;
+  $('lessonBox').innerHTML = `<button class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white" onclick="playLesson()"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 text-3xl">▶</span><span class="text-sm">${P().pos > 5 ? 'Resume from ' + mmss(P().pos) : 'Play'}</span></button>`;
+}
+function playLesson() {
+  show($('lessonErr'), false);
+  $('lessonBox').innerHTML = '<div class="absolute inset-0 flex items-center justify-center text-white text-sm">Loading…</div>';
+  setTimeout(() => {
+    // Free lessons never need an enrollment check; the dropdown only affects paid ones.
+    const r = L().f ? 'ok' : $('playResult').value;
+    if (r !== 'ok') { show($('lessonErr'), true, MESSAGES[r]); return lessonIdle(); }
+    renderPlayer(); timer = setInterval(tick, 1000); playing = true; lastSave = P().pos;
+  }, 500);
+}
+function renderPlayer() {
+  $('lessonBox').innerHTML = `<span class="wm">${L().f && !session.in ? 'Free preview' : 'student@example.com +91 98765 43210'}</span>
+    <div class="absolute inset-x-0 bottom-0 p-3 text-white text-xs">
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="flex items-center justify-between" style="margin-top:.4rem"><span id="clock"></span><button class="btn-ghost" style="color:#fff;border-color:#64748b;padding:.1rem .6rem" onclick="pauseLesson()">Pause</button></div></div>`;
+  paint();
+}
+function paint() { const f = $('barFill'); if (f) { f.style.width = (P().pos / L().d * 100) + '%'; $('clock').textContent = `${mmss(P().pos)} / ${mmss(L().d)}`; } }
+function stopTimer() { clearInterval(timer); timer = null }
+function save(why) {
+  $('saveLog').textContent = `Progress log: "${L().t}" saved at ${mmss(P().pos)} (${why}). ` + (P().done ? 'Lesson marked complete.' : '');
+  lastSave = P().pos;
+}
+function tick() {
+  const p = P(); p.pos = Math.min(L().d, p.pos + 30); paint();
+  if (!p.done && p.pos / L().d >= 0.9) { p.done = true; renderSide(); }   // 90% rule, never unmarked
+  if (p.pos - lastSave >= 30) save('every 30 s');
+  if (p.pos >= L().d) { stopTimer(); save('finished'); }
+}
+function pauseLesson() { stopTimer(); playing = false; save('on pause'); lessonIdle(); }
+function otherDevice() {
+  if (!playing) return show($('lessonErr'), true, 'Press Play first, then start on another device.');
+  stopTimer(); playing = false; lessonIdle();
+  show($('lessonErr'), true, MESSAGES.playing_elsewhere);
+}
+
+/* ---------- trailer ---------- */
+function startTrailer(title) {
+  $('trailer').innerHTML = `<span class="wm">Free preview</span><div class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-white text-sm"><b>${title || 'Welcome and what you will learn'}</b><span>Free preview playing (no login needed, rate-limited by IP)</span></div>`;
+}
+
+/* ---------- admin ---------- */
+const TABS = [['course', 'Course'], ['lessons', 'Lessons'], ['orders', 'Orders'], ['students', 'Students'], ['coupons', 'Coupons'], ['suspicious', 'Suspicious use']];
+let adminCur = 'orders', adminFilter = { q: '', status: '' };
+const ORDERS = [
+  { id: 1, date: '29/12/2026, 10:41 am', email: 'asha@example.com', phone: '+91 98765 43210', pay: 'pay_Nx81kQ2aB', total: 117882, status: 'paid', inv: 3 },
+  { id: 2, date: '29/12/2026, 9:15 am', email: 'ravi@example.com', phone: '+91 91234 56789', pay: 'order_Nx7zL0pQ', total: 106094, status: 'created' },
+  { id: 3, date: '28/12/2026, 6:02 pm', email: 'meera@example.com', phone: '+91 99887 76655', pay: 'pay_Nw2rT9cD', total: 117882, status: 'refunded', inv: 2 },
+  { id: 4, date: '27/12/2026, 1:30 pm', email: 'john@example.com', phone: '+91 90000 11122', pay: 'pay_Nv5hY7eF', total: 94282, status: 'paid', inv: 1 },
+];
+const COUPON_ROWS = [['SAVE10', '10%', '4 / 100', '31/01/2027', true], ['FLAT200', '₹200', '12', 'never', true], ['DIWALI', '25%', '50 / 50', '15/11/2026', false]];
+const flash = t => { show($('adminMsg'), !!t, t || ''); };
+function adminTab(name) {
+  adminCur = name; flash('');
+  $('adminTabs').innerHTML = TABS.map(([k, l]) => `<a href="#" class="${k === name ? 'underline' : ''}" onclick="adminTab('${k}');return false">${l}</a>`).join('');
+  $('adminBody').innerHTML = ({ course: tCourse, lessons: tLessons, orders: tOrders, students: tStudents, coupons: tCoupons, suspicious: tSusp })[name]();
+}
+const btn = (label, fn, cls = 'btn-ghost') => `<button class="${cls}" style="font-size:.75rem" onclick="${fn}">${label}</button>`;
+function tCourse() { return `<h1 class="text-xl font-bold">Course</h1><div class="card space-y-3 mt-4">
+  <p class="text-xs text-slate-500">Slug: sample-course</p><input class="input" value="Sample Course"><textarea class="input" rows="3">Replace this with your course description.</textarea>
+  <div class="flex gap-3"><label class="text-sm">Price in rupees, before GST<input class="input" type="number" value="999"></label><label class="text-sm">GST %<input class="input" type="number" value="18"></label></div>
+  <label class="flex items-center gap-2 text-sm"><input type="checkbox" checked> Published</label>${btn('Save', "flash('Saved.')", 'btn')}</div>`; }
+function tLessons() {
+  return `<h1 class="text-xl font-bold">Lessons</h1><h2 class="text-lg font-semibold mt-4">Sample Course</h2>` + MODULES.map((name, mi) =>
+    `<div class="card space-y-3 mt-4"><div class="flex gap-2"><input class="input" value="${name}"><input class="input w20" type="number" value="${mi + 1}">${btn('Save module', "flash('Saved.')")}</div>` +
+    LESSONS.filter(l => l.m === mi).map((l, k) => `<div class="flex flex-wrap items-center gap-2 border-t pt-3">
+      <input class="input minw40 flex-1" value="${l.t}"><input class="input w40" value="REPLACE_WITH_VIDEO_ID" placeholder="VdoCipher video ID"><input class="input w20" type="number" value="${l.d}"><input class="input w20" type="number" value="${k + 1}">
+      <label class="text-sm"><input type="checkbox" ${l.f ? 'checked' : ''}> Preview</label>${btn('Save', "flash('Saved.')")}${btn('↑', "flash('Moved up.')")}${btn('↓', "flash('Moved down.')")}${btn('Delete', "flash('Deleted.')", 'btn-ghost red')}</div>`).join('') +
+    `<div class="flex flex-wrap items-center gap-2 border-t pt-3"><input class="input minw40 flex-1" placeholder="New lesson title"><input class="input w40" placeholder="VdoCipher video ID"><input class="input w20" placeholder="secs"><label class="text-sm"><input type="checkbox"> Preview</label>${btn('Add lesson', "flash('Lesson added.')", 'btn')}</div></div>`).join('');
+}
+function orderRows() {
+  const q = adminFilter.q.toLowerCase();
+  return ORDERS.filter(o => (!adminFilter.status || o.status === adminFilter.status) && (!q || [o.email, o.phone, o.pay].some(v => v.toLowerCase().includes(q))))
+    .map(o => `<tr class="border-b top"><td>${o.date}</td><td>${o.email}</td><td>${o.phone}</td><td class="mono">${o.pay}</td><td>${fmt(o.total)}</td><td>${o.status}</td><td style="white-space:nowrap">` +
+      (o.status === 'created' ? btn('Check payment', `checkPayment(${o.id})`) : '') + (o.status === 'paid' ? btn('Resend email', "flash('Welcome email sent again.')") : '') + (o.inv ? ' ' + btn('Invoice', "flash('The real app downloads a PDF here.')") : '') + '</td></tr>').join('')
+    || '<tr><td colspan="7" class="text-slate-500">No orders match.</td></tr>';
+}
+function tOrders() { return `<h1 class="text-xl font-bold">Orders</h1><div class="flex gap-2 mt-4"><input class="input" id="oq" value="${adminFilter.q}" placeholder="Email, phone or payment ID">
+  <select class="input w40" id="os"><option value="">All</option>${['created', 'paid', 'refunded'].map(x => `<option ${adminFilter.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>${btn('Search', 'filterOrders()', 'btn')}</div>
+  <div class="oxa mt-4"><table class="w-full text-left text-sm"><thead><tr class="border-b text-slate-500"><th>Date</th><th>Email</th><th>Phone</th><th>Payment</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="orderBody">${orderRows()}</tbody></table></div>`; }
+function filterOrders() { adminFilter = { q: $('oq').value.trim(), status: $('os').value }; $('orderBody').innerHTML = orderRows(); }
+let checked = false;
+function checkPayment(id) {
+  const o = ORDERS.find(x => x.id === id);
+  if (o.status !== 'created') return flash('Duplicate: nothing changed. Pressing it twice is safe.');
+  o.status = 'paid'; o.inv = 4; o.pay = 'pay_manual_Nx7zL'; adminTab('orders');
+  flash('Razorpay shows a captured payment: order fulfilled, student enrolled, invoice no. 4 issued. Pressing it again changes nothing.');
+}
+function tStudents() { return `<h1 class="text-xl font-bold">Students</h1>
+  <div class="card flex flex-wrap items-end gap-2 mt-4"><label class="text-sm">Enroll by email<input class="input" type="email"></label><label class="text-sm">Course<select class="input"><option>Sample Course</option></select></label><label class="text-sm">Expires (optional)<input class="input" type="date"></label>${btn('Enroll', "flash('Student enrolled.')", 'btn')}</div>
+  <div class="space-y-3 mt-4">${[['Asha Patil', 'asha@example.com', '+91 98765 43210', 'active', 'Chrome on macOS', 'Safari on iPhone'], ['Meera Shah', 'meera@example.com', '+91 99887 76655', 'revoked', 'Chrome on Windows']].map(s => `<div class="card space-y-2 text-sm">
+    <p class="font-medium">${s[0]} · ${s[1]} · ${s[2]}</p><p class="text-slate-500">Enrollment: ${s[3]}</p>
+    <div class="flex flex-wrap items-center gap-2">${btn('Revoke access', "flash('Access revoked.')", 'btn-ghost red')}<input class="input w40" type="date">${btn('Set expiry', "flash('Expiry set.')")}</div>
+    ${s.slice(4).map(d => `<div class="flex items-center gap-2"><span class="text-xs text-slate-600 flex-1">${d}</span>${btn('Remove device', "flash('Device removed.')")}</div>`).join('')}</div>`).join('')}</div>`; }
+function tCoupons() { return `<h1 class="text-xl font-bold">Coupons</h1>
+  <div class="card flex flex-wrap items-end gap-2 mt-4"><label class="text-sm">Code<input class="input uppercase" id="ccode"></label><label class="text-sm">Type<select class="input"><option>Percent</option><option>Fixed (rupees)</option></select></label><label class="text-sm">Value<input class="input w28" type="number" id="cval"></label><label class="text-sm">Expires<input class="input" type="date"></label><label class="text-sm">Max uses<input class="input w24" type="number"></label>${btn('Save coupon', 'addCoupon()', 'btn')}</div>
+  <p class="text-xs text-slate-500 mt-2">The discount is applied before GST. A use is counted only when the order is paid.</p>
+  <table class="w-full text-left text-sm mt-4"><thead><tr class="border-b text-slate-500"><th>Code</th><th>Discount</th><th>Used</th><th>Expires</th><th>Active</th></tr></thead><tbody>${COUPON_ROWS.map((c, i) => `<tr class="border-b"><td class="mono">${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${btn(c[4] ? 'Disable' : 'Enable', `toggleCoupon(${i})`)}</td></tr>`).join('')}</tbody></table>`; }
+function addCoupon() { const c = $('ccode').value.trim().toUpperCase(); if (!c) return flash('Enter a code.'); COUPON_ROWS.unshift([c, ($('cval').value || '0') + '%', '0', 'never', true]); adminTab('coupons'); flash(`Coupon ${c} saved.`); }
+function toggleCoupon(i) { COUPON_ROWS[i][4] = !COUPON_ROWS[i][4]; adminTab('coupons'); }
+function tSusp() { return `<h1 class="text-xl font-bold">Suspicious use, last 7 days</h1><p class="text-sm text-slate-500 mt-2">Accounts with 4 or more IP addresses, or 150 or more plays. Possible account sharing.</p>
+  <table class="w-full text-left text-sm mt-4"><thead><tr class="border-b text-slate-500"><th>Email</th><th>IP addresses</th><th>Plays</th></tr></thead><tbody>
+  <tr class="border-b"><td>ravi@example.com</td><td>7</td><td>212</td></tr><tr class="border-b"><td>john@example.com</td><td>4</td><td>96</td></tr></tbody></table>`; }
+
+/* ---------- router ---------- */
+function route() {
+  let id = location.hash.slice(1) || 'home';
+  if (PROTECTED.includes(id) && !session.in && !(id === 'devices' && session.in)) {
+    session.next = '#' + id; id = 'login';
+    if (location.hash !== '#login') { history.replaceState(null, '', '#login'); }
+    loginMsg('Please log in to continue.');
+  }
+  if (id === 'admin' && session.in && !session.admin) id = 'notfound';   // requireAdmin(): 404, not 403
+  if (id === 'learn' && session.in && !session.enrolled) { id = 'checkout'; history.replaceState(null, '', '#checkout'); }
+  if (id === 'login' && session.in) { location.hash = '#learn'; return; }
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  if (id === 'checkout') renderCheckout();
+  if (id === 'devices') renderDevices();
+  if (id === 'learn') { renderSide(); if (!playing) lessonIdle(); }
+  if (id === 'home') renderHome();
+  if (id === 'admin') adminTab(adminCur);
+  window.scrollTo(0, 0);
+}
+renderNav(); renderHome(); addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
