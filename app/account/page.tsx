@@ -56,7 +56,13 @@ export default async function AccountPage() {
           <p className="mt-1 text-sm text-slate-600">Your details, devices, and invoices.</p>
         </div>
         <form action={signOut}>
-          <button className="btn-ghost text-sm">Log out</button>
+          <button className="group inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400 active:translate-y-0 active:scale-[0.98]">
+            Log out
+            <svg viewBox="0 0 20 20" className="h-4 w-4 transition duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M8 5H5.5A1.5 1.5 0 0 0 4 6.5v7A1.5 1.5 0 0 0 5.5 15H8" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M11 7.5 13.5 10 11 12.5M13.5 10H8" />
+            </svg>
+          </button>
         </form>
       </div>
 
