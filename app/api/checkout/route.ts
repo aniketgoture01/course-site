@@ -19,7 +19,7 @@ const fail = (error: string, status: number) => Response.json({ error }, { statu
 export async function POST(req: Request) {
   const user = await getUser()
   if (!user) return fail('login_required', 401)
-  if (!user.name || !user.state) return fail('profile_incomplete', 400)
+  if (!user.name || !user.state || !user.village || !user.pincode) return fail('profile_incomplete', 400)
   if (!(await rateLimit(`checkout:${user.id}`, 20, 3_600_000))) return fail('too_many_requests', 429)
 
   // Only the course slug and an optional coupon code come from the browser.
@@ -56,7 +56,8 @@ export async function POST(req: Request) {
     base_paise: price.base, discount_paise: price.discount,
     gst_paise: price.gst, total_paise: price.total,
     coupon_code: coupon?.code ?? null,
-    buyer_name: user.name, buyer_state: user.state, buyer_gstin: user.gstin,
+    buyer_name: user.name, buyer_state: user.state, buyer_village: user.village,
+    buyer_pincode: user.pincode, buyer_gstin: user.gstin,
   })
   if (error) return fail('try_again', 500)
 

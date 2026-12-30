@@ -4,7 +4,7 @@ import { useActionState } from 'react'
 import { saveProfile } from './actions'
 import { INDIAN_STATES } from '@/lib/states'
 
-type P = { name?: string | null; phone?: string | null; state?: string | null; gstin?: string | null }
+type P = { name?: string | null; phone?: string | null; state?: string | null; village?: string | null; pincode?: string | null; gstin?: string | null }
 
 export default function ProfileForm({ next, initial }: { next: string; initial: P }) {
   const [state, action, pending] = useActionState(saveProfile, {} as { error?: string })
@@ -20,6 +20,10 @@ export default function ProfileForm({ next, initial }: { next: string; initial: 
           <option value="" disabled>Select your state</option>
           {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
         </select></div>
+      <div><label className="text-sm font-medium">Village name</label>
+        <input name="village" required className="input" defaultValue={initial.village ?? ''} autoComplete="address-level3" /></div>
+      <div><label className="text-sm font-medium">Pincode</label>
+        <input name="pincode" required inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} className="input" defaultValue={initial.pincode ?? ''} autoComplete="postal-code" /></div>
       <div><label className="text-sm font-medium">GSTIN (optional, for a business invoice)</label>
         <input name="gstin" className="input uppercase" defaultValue={initial.gstin ?? ''} maxLength={15} /></div>
       <label className="flex items-start gap-2 text-sm">

@@ -28,6 +28,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     coupon_code: o.coupon_code,
     buyer_name: o.buyer_name,
     buyer_state: o.buyer_state,
+    buyer_village: o.buyer_village,
+    buyer_pincode: o.buyer_pincode,
     buyer_gstin: o.buyer_gstin,
     course_title: o.courses.title,
     gst_percent: Number(o.courses.gst_percent),
