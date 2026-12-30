@@ -12,6 +12,8 @@ export type InvoiceOrder = {
   coupon_code: string | null
   buyer_name: string | null
   buyer_state: string | null
+  buyer_village: string | null
+  buyer_pincode: string | null
   buyer_gstin: string | null
   course_title: string
   gst_percent: number
@@ -62,6 +64,7 @@ export async function buildInvoice(o: InvoiceOrder): Promise<Uint8Array> {
   line('Billed to', { b: true })
   line(o.buyer_name || o.buyer_email)
   line(o.buyer_email)
+  if (o.buyer_village || o.buyer_pincode) line([o.buyer_village, o.buyer_pincode].filter(Boolean).join(', '))
   if (o.buyer_state) line(`Place of supply: ${o.buyer_state}`)
   if (o.buyer_gstin) line(`GSTIN: ${o.buyer_gstin}`)
   y -= 14

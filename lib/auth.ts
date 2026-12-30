@@ -10,6 +10,8 @@ export type SessionUser = {
   phone: string | null // phone from the student's profile, used in the watermark
   name: string | null
   state: string | null
+  village: string | null
+  pincode: string | null
   gstin: string | null
   role: 'student' | 'admin'
 }
@@ -24,7 +26,7 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
 
   const { data: profile } = await db
     .from('profiles')
-    .select('name, phone, state, gstin, role')
+    .select('name, phone, state, village, pincode, gstin, role')
     .eq('id', claims.sub)
     .maybeSingle()
 
@@ -34,6 +36,8 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
     phone: profile?.phone ?? null,
     name: profile?.name ?? null,
     state: profile?.state ?? null,
+    village: profile?.village ?? null,
+    pincode: profile?.pincode ?? null,
     gstin: profile?.gstin ?? null,
     role: profile?.role === 'admin' ? 'admin' : 'student',
   }
@@ -45,11 +49,11 @@ export function safeNext(value: unknown): string {
   return s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\') ? s : '/my-courses'
 }
 
-/** Page guard: logged in, with name, phone and state saved. */
+/** Page guard: logged in, with name, phone, state, village and pincode saved. */
 export async function requireUser(next = '/my-courses'): Promise<SessionUser> {
   const user = await getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`)
-  if (!user.name || !user.phone || !user.state) {
+  if (!user.name || !user.phone || !user.state || !user.village || !user.pincode) {
     redirect(`/onboarding?next=${encodeURIComponent(next)}`)
   }
   return user
