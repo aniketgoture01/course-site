@@ -32,7 +32,7 @@ export default async function MyCourses() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-2xl font-bold">My courses</h1>
+      <h1 className="page-title">My courses</h1>
       <p className="mt-1 text-sm text-slate-600">
         {cards.length === 0 ? 'Courses you buy will show up here.' : 'Pick up where you left off.'}
       </p>
@@ -45,7 +45,7 @@ export default async function MyCourses() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" />
             </svg>
           </div>
-          <h2 className="mt-4 text-lg font-semibold">No courses yet</h2>
+          <h2 className="mt-4 text-xl font-bold tracking-tight">No courses yet</h2>
           <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">
             Buy a course and it will appear here, with your progress and a button to start watching.
           </p>

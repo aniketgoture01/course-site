@@ -96,7 +96,7 @@ Already set for localhost. Leave them as they are.
 | `COURSE_SLUG` | `sample-course` |
 | `SUPPORT_EMAIL` | `support@localhost` |
 | `CRON_SECRET` | `local-cron-secret` |
-| `SELLER_NAME` | `Test Seller` |
+| `SELLER_NAME` | `Chirveda Tech` |
 | `SELLER_STATE` | `Maharashtra` |
 
 Leave these empty on localhost. Emails print in the terminal, and login codes show up in Inbucket. `VDOCIPHER_API_SECRET` is only needed to play a real video. `SENTRY_DSN`, `GA_ID`, and `META_PIXEL_ID` are unused locally.

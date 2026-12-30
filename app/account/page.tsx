@@ -52,7 +52,7 @@ export default async function AccountPage() {
     <div className="mx-auto max-w-2xl px-4 py-12">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Account</h1>
+          <h1 className="page-title">Account</h1>
           <p className="mt-1 text-sm text-slate-600">Your details, devices, and invoices.</p>
         </div>
         <form action={signOut}>

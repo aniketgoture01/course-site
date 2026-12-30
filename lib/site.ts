@@ -2,7 +2,7 @@
 // replace it with your own content before launch.
 
 export const site = {
-  name: 'Your Course Brand',
+  name: 'Chirveda Tech',
   headline: 'Learn [the skill] and [the result], at your own pace',
   subheadline: 'About 15 recorded video lessons with downloadable PDFs and lifetime access.',
   audienceFor: [

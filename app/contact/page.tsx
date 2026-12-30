@@ -10,7 +10,7 @@ export default function Contact() {
     <PolicyPage title="Contact us">
       {email && <p>Email: <a className="underline" href={`mailto:${email}`}>{email}</a></p>}
       {wa && <p>WhatsApp: <a className="underline" href={`https://wa.me/${wa.replace(/\D/g, '')}`}>+{wa.replace(/\D/g, '')}</a></p>}
-      <p>Add your registered business name and address here. Razorpay checks for them.</p>
+      <p>Chirveda Tech. Add your registered address here. Razorpay checks for it.</p>
     </PolicyPage>
   )
 }
