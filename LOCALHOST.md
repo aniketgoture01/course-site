@@ -59,7 +59,7 @@ npm run dev
 | --- | --- |
 | http://localhost:3000 | the site |
 | http://127.0.0.1:54323 | Supabase Studio |
-| http://127.0.0.1:54324 | Inbucket, where login codes appear |
+| http://127.0.0.1:54324 | Inbucket, where login and password-reset codes appear |
 
 After you log in once, make yourself admin in Studio's SQL editor:
 
@@ -114,7 +114,7 @@ The site never accepts an `.mp4`. Upload each video in the VdoCipher dashboard, 
 
 ### 1. Become an admin
 
-Log in once at http://localhost:3000/login. The email code is in Inbucket at http://127.0.0.1:54324. Then in Supabase Studio (http://127.0.0.1:54323) open the SQL editor and run:
+Log in once at http://localhost:3000/login with an email and password, or with the email code from Inbucket at http://127.0.0.1:54324. Password-reset codes appear in Inbucket too. Then in Supabase Studio (http://127.0.0.1:54323) open the SQL editor and run:
 
 ```sql
 update profiles set role = 'admin'

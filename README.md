@@ -1,9 +1,9 @@
 # Course site (aithingslab)
 
-Sells one recorded course (about 15 videos): email-code login, Razorpay payments, VdoCipher DRM streaming.
+Sells recorded courses: email-and-password login, email-code login, Razorpay payments, VdoCipher DRM streaming.
 Built from `course-website-build-plan.md`; infrastructure steps follow `aithingslab-tech-stack-setup.md`.
 
-Stack: Next.js 15 (App Router) · TypeScript · Tailwind 4 · Supabase (Postgres + email OTP) · VdoCipher ·
+Stack: Next.js 15 (App Router) · TypeScript · Tailwind 4 · Supabase (Postgres, email OTP, and passwords) · VdoCipher ·
 Razorpay · Resend · Sentry · Vercel (bom1).
 
 > **Status:** written but not yet installed, type-checked or run (the authoring machine could not run npm).
@@ -84,7 +84,7 @@ Plus: browsers never contact `supabase.co`. There is no browser Supabase client;
 
 | Area | Files |
 | --- | --- |
-| Database | `supabase/migrations/*` (6), `supabase/seed.sql`, `supabase/config.toml`, `lib/db.ts`, `lib/supabase-server.ts`, `middleware.ts` |
+| Database | `supabase/migrations/*` (7), `supabase/seed.sql`, `supabase/config.toml`, `lib/db.ts`, `lib/supabase-server.ts`, `middleware.ts` |
 | Login, devices | `app/login/*`, `app/onboarding/*`, `app/devices/*`, `lib/auth.ts` |
 | Playback | `app/api/lessons/[id]/play`, `…/progress`, `components/LessonPlayer.tsx` |
 | Payments | `app/api/checkout`, `app/api/webhooks/razorpay`, `app/orders/[id]`, `components/CheckoutButton.tsx` |
