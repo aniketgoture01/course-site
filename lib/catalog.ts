@@ -63,7 +63,8 @@ export async function listPublishedCourses(): Promise<CourseCard[]> {
 
 /**
  * Course, modules and lessons for display. `vdocipher_id` is never selected:
- * it must not reach page data. Pass includeUnpublished only from admin code.
+ * it must not reach page data. Pass includeUnpublished only from
+ * admin code, or for a student whose enrollment is checked: buyers keep a course that is no longer sold.
  */
 export async function getCatalog(slug: string, includeUnpublished = false): Promise<Catalog | null> {
   let q = db

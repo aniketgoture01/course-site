@@ -7,7 +7,7 @@ import { getEnrollment, getProgress } from '@/lib/student'
 export default async function LearnIndex({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const user = await requireUser(`/learn/${slug}`)
-  const catalog = await getCatalog(slug)
+  const catalog = await getCatalog(slug, true)
   if (!catalog) notFound()
   if (!(await getEnrollment(user.id, catalog.course.id))) redirect(`/checkout/${slug}`)
 

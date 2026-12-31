@@ -22,4 +22,6 @@ Finish FairPlay in the VdoCipher account:
 3. After they confirm, open the course page in Safari and press Play again. Keep the same video ID.
 4. If VdoCipher says the file was encoded before FairPlay was turned on, upload it once more so they reprocess it, then paste the new video ID into the lesson in Admin.
 
+Until then the site shows Mac Safari users a notice (`components/BrowserNotice.tsx`). Remove it once Safari plays the video.
+
 iPhone and iPad Safari can play without that package. The live site must be served over HTTPS.

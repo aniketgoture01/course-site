@@ -2,6 +2,7 @@ import { requireAdmin } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { formatINR } from '@/lib/pricing'
 import { AdminForm, Flash, Hidden } from '@/components/AdminUI'
+import { formatDate } from '@/lib/format'
 
 export default async function AdminCoupons({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireAdmin()
@@ -29,7 +30,7 @@ export default async function AdminCoupons({ searchParams }: { searchParams: Pro
             <td className="p-2 font-mono">{c.code}</td>
             <td>{c.kind === 'percent' ? `${c.value}%` : formatINR(c.value)}</td>
             <td>{c.used_count}{c.max_uses ? ` / ${c.max_uses}` : ''}</td>
-            <td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString('en-IN') : 'never'}</td>
+            <td>{c.expires_at ? formatDate(c.expires_at) : 'never'}</td>
             <td><AdminForm action="coupon-toggle"><Hidden name="code" value={c.code} /><Hidden name="active" value={String(!c.active)} />
               <button className="btn-ghost text-xs">{c.active ? 'Disable' : 'Enable'}</button></AdminForm></td>
           </tr>

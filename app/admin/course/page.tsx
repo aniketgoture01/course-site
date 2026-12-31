@@ -50,7 +50,7 @@ export default async function AdminCourse({ searchParams }: { searchParams: Prom
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${c.is_published ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
                     {c.is_published ? 'Published' : 'Draft'}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 py-1 text-sm font-semibold text-emerald-700 transition group-open:border-emerald-600 group-open:bg-emerald-600 group-open:text-white">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 py-1 text-sm font-semibold text-emerald-700 transition group-open:border-emerald-700 group-open:bg-emerald-700 group-open:text-white">
                     <span className="group-open:hidden">Edit</span>
                     <span className="hidden group-open:inline">Close</span>
                     <svg viewBox="0 0 20 20" className="h-4 w-4 transition duration-200 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

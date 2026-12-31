@@ -4,6 +4,9 @@
 
 begin;
 
+-- Old counters in the test database would change the housekeeping result below.
+delete from rate_limits;
+
 -- Fixtures: one auth user, profile, course, order of Rs 999 + 18% GST.
 insert into auth.users (id, email, instance_id, aud, role)
   values ('00000000-0000-0000-0000-0000000000a1', 'test@example.com',
@@ -50,6 +53,24 @@ begin
   assert (select status from enrollments where user_id = u) = 'revoked';
   assert refund_order('evt_r2', 'order_T1', 117882) = 'duplicate';
 
+  -- Buying is for life: an old temporary expiry date is cleared by the purchase.
+  update enrollments set status = 'active', expires_at = now() - interval '1 day' where user_id = u;
+  insert into orders (id, user_id, course_id, razorpay_order_id, base_paise, gst_paise, total_paise)
+    values ('00000000-0000-0000-0000-0000000000b2', u,
+            '00000000-0000-0000-0000-0000000000c1', 'order_T2', 99900, 17982, 117882);
+  assert fulfil_order('evt_3', 'order_T2', 'pay_2', 117882) = 'enrolled';
+  assert (select status from enrollments where user_id = u) = 'active';
+  assert (select expires_at from enrollments where user_id = u) is null, 'purchase must clear the expiry date';
+
+  -- A paid enrollment cannot be given an expiry date.
+  ok := false;
+  begin
+    update enrollments set expires_at = now() + interval '30 days' where user_id = u;
+  exception when others then
+    ok := sqlerrm like '%lifetime access%';
+  end;
+  assert ok, 'a paid enrollment must refuse an expiry date';
+
   -- Devices: two allowed, third refused until one is removed.
   assert register_device(u, gen_random_uuid(), 'a');
   assert register_device(u, '00000000-0000-0000-0000-0000000000d2', 'b');
@@ -76,6 +97,22 @@ begin
   update rate_limits set window_start = now() - interval '2 minutes' where key = 't:k';
   assert rate_limit_hit('t:k', 3, 60);
   assert (purge_old_data() ->> 'rate_limits')::int = 0;
+end $$;
+
+-- The site calls the admin helpers as service_role, so they must work for that role and no other.
+set local role service_role;
+do $$
+begin
+  assert find_user_by_email('TEST@example.com') = '00000000-0000-0000-0000-0000000000a1';
+  assert (select count(*) from admin_search_students('test@example.com')) = 1;
+  assert (select count(*) from admin_search_orders('test@example.com', '')) = 2;
+  perform admin_suspicious();
+end $$;
+reset role;
+do $$
+begin
+  assert not has_function_privilege('anon', 'admin_search_students(text)', 'execute');
+  assert not has_function_privilege('authenticated', 'find_user_by_email(text)', 'execute');
 end $$;
 
 rollback;

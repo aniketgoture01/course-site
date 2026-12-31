@@ -40,7 +40,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-14">
-      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">{site.name}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">{site.name}</p>
       <h1 className="page-title mt-1">{query ? `Results for “${query}”` : 'Courses'}</h1>
       <p className="mt-2 max-w-2xl text-slate-600">
         {query ? `${visible.length} ${visible.length === 1 ? 'course matches' : 'courses match'} your search.` : 'Pick a course. Each one is sold and taught separately.'}

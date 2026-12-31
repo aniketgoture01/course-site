@@ -1,7 +1,8 @@
 import { requireAdmin } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { formatINR } from '@/lib/pricing'
-import { AdminForm, Flash, Hidden } from '@/components/AdminUI'
+import { AdminForm, Flash, Hidden, LoadError } from '@/components/AdminUI'
+import { formatDateTime } from '@/lib/format'
 
 export default async function AdminOrders({
   searchParams,
@@ -9,12 +10,13 @@ export default async function AdminOrders({
   await requireAdmin()
   const sp = await searchParams
   const status = ['created', 'paid', 'refunded'].includes(sp.status ?? '') ? sp.status! : ''
-  const { data: orders } = await db.rpc('admin_search_orders', { p_q: (sp.q ?? '').trim(), p_status: status })
+  const { data: orders, error: loadError } = await db.rpc('admin_search_orders', { p_q: (sp.q ?? '').trim(), p_status: status })
 
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">Orders</h1>
       <Flash ok={sp.ok} error={sp.error} />
+      <LoadError error={loadError} what="orders" />
       <form className="flex gap-2">
         <input name="q" defaultValue={sp.q} className="input" placeholder="Email, phone or payment ID" />
         <select name="status" defaultValue={status} className="input w-40">
@@ -28,7 +30,7 @@ export default async function AdminOrders({
           <tbody>
             {(orders ?? []).map((o: any) => (
               <tr key={o.id} className="border-b align-top">
-                <td className="p-2">{new Date(o.created_at).toLocaleString('en-IN')}</td>
+                <td className="p-2">{formatDateTime(o.created_at)}</td>
                 <td>{o.email}</td><td>{o.phone}</td>
                 <td className="font-mono text-xs">{o.razorpay_payment_id ?? o.razorpay_order_id}</td>
                 <td>{formatINR(o.total_paise)}</td><td>{o.status}</td>
@@ -46,6 +48,7 @@ export default async function AdminOrders({
           </tbody>
         </table>
       </div>
+      {!loadError && (orders ?? []).length === 0 && <p className="text-sm text-slate-600">No orders found.</p>}
     </div>
   )
 }

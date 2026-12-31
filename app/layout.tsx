@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body>
-        <SiteHeader courses={courses} user={user ? { name: user.name, email: user.email } : null} />
+        <SiteHeader courses={courses} user={user ? { name: user.name, email: user.email, isAdmin: user.role === 'admin' } : null} />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-emerald-100 bg-white py-8 text-sm text-slate-600">
           <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 sm:flex-row sm:items-start sm:justify-between">

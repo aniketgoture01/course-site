@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { getCatalog, flattenLessons } from '@/lib/catalog'
 import { decideAccess } from '@/lib/access'
 import { getProgress } from '@/lib/student'
+import { formatDate } from '@/lib/format'
 import ProgressBar from '@/components/ProgressBar'
 
 export const metadata: Metadata = { title: 'My courses', robots: { index: false } }
@@ -17,13 +18,14 @@ export default async function MyCourses() {
   const cards = []
   for (const e of enrollments ?? []) {
     if (!decideAccess({ isPreview: false, loggedIn: true, enrollment: e }).ok) continue
-    const catalog = await getCatalog((e as any).courses.slug)
+    const catalog = await getCatalog((e as any).courses.slug, true)
     if (!catalog) continue
     const lessons = flattenLessons(catalog)
     const progress = await getProgress(user.id, lessons.map((l) => l.id))
     const done = lessons.filter((l) => progress.get(l.id)?.completed).length
     cards.push({
       catalog,
+      expiresAt: e.expires_at as string | null,
       done,
       total: lessons.length,
       percent: lessons.length ? Math.round((done / lessons.length) * 100) : 0,
@@ -53,7 +55,7 @@ export default async function MyCourses() {
         </section>
       ) : (
         <div className="mt-6 space-y-4">
-          {cards.map(({ catalog, done, total, percent }) => (
+          {cards.map(({ catalog, expiresAt, done, total, percent }) => (
             <article key={catalog.course.id} className="card">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
@@ -73,6 +75,12 @@ export default async function MyCourses() {
                 </div>
                 <ProgressBar percent={percent} />
               </div>
+              {expiresAt && (
+                <p className="mt-3 text-sm text-slate-600">
+                  Temporary access until {formatDate(expiresAt)}.{' '}
+                  <Link href={`/checkout/${catalog.course.slug}`} className="font-semibold text-emerald-700 underline">Buy for lifetime access</Link>
+                </p>
+              )}
             </article>
           ))}
         </div>

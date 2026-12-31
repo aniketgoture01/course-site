@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LessonPage({ params }: { params: Promise<{ slug: string; lessonId: string }> }) {
   const { slug, lessonId } = await params
   const user = await requireUser(`/learn/${slug}/${lessonId}`)
-  const catalog = await getCatalog(slug)
+  const catalog = await getCatalog(slug, true)
   if (!catalog) notFound()
   if (!(await getEnrollment(user.id, catalog.course.id))) redirect(`/checkout/${slug}`)
 
@@ -42,6 +42,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           lessonId={lesson.id}
           title={lesson.title}
           track
+          completed={Boolean(progress.get(lesson.id)?.completed)}
           startAt={progress.get(lesson.id)?.completed ? 0 : progress.get(lesson.id)?.position_seconds ?? 0}
         />
         <h1 className="mt-4 text-xl font-bold">{lesson.title}</h1>

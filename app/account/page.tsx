@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { requireUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { formatINR } from '@/lib/pricing'
+import { formatDate, formatDateTime } from '@/lib/format'
 import { signOut } from '@/app/login/actions'
 import { deviceLabel } from '@/lib/device-label'
 
@@ -99,7 +100,7 @@ export default async function AccountPage() {
                   <div className="min-w-0">
                     <p className="font-medium">{deviceLabel(d.user_agent)}</p>
                     <p className="text-sm text-slate-500">
-                      Last used {new Date(d.last_seen).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                      Last used {formatDateTime(d.last_seen)}
                     </p>
                   </div>
                 </li>
@@ -126,7 +127,7 @@ export default async function AccountPage() {
                   <div className="min-w-0">
                     <p className="truncate font-medium">{o.courses.title}</p>
                     <p className="mt-0.5 text-sm text-slate-500">
-                      {new Date(o.created_at).toLocaleDateString('en-IN', { dateStyle: 'medium' })} · {formatINR(o.total_paise)}
+                      {formatDate(o.created_at)} · {formatINR(o.total_paise)}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">

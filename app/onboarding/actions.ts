@@ -5,6 +5,12 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { getUser, safeNext } from '@/lib/auth'
 
+export type ProfileValues = { name: string; phone: string; state: string; village: string; pincode: string; gstin: string; marketing: boolean }
+export type ProfileState = { error?: string; values?: ProfileValues }
+
+// The invoice PDF font has Latin letters only.
+const LATIN = /^[\x20-\x7E\u00A0-\u00FF]+$/
+
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
   phone: z.string().trim().regex(/^\+?[0-9 ()-]{10,15}$/),
@@ -14,19 +20,24 @@ const schema = z.object({
   gstin: z.string().trim().toUpperCase().max(15).optional().or(z.literal('')),
 })
 
-export async function saveProfile(_prev: { error?: string }, form: FormData): Promise<{ error?: string }> {
+export async function saveProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {
   const user = await getUser()
   if (!user) redirect('/login')
 
-  const parsed = schema.safeParse({
-    name: form.get('name'), phone: form.get('phone'),
-    state: form.get('state'), village: form.get('village'),
-    pincode: form.get('pincode'), gstin: form.get('gstin') ?? '',
-  })
-  if (!parsed.success) return { error: 'Please check your name, phone number (10-15 digits), state, village and 6-digit pincode.' }
+  // Sent back with every error, because the browser clears the form after it is submitted.
+  const text = (key: string) => String(form.get(key) ?? '')
+  const values: ProfileValues = {
+    name: text('name'), phone: text('phone'), state: text('state'), village: text('village'),
+    pincode: text('pincode'), gstin: text('gstin'), marketing: form.get('marketing') === 'on',
+  }
+  const parsed = schema.safeParse(values)
+  if (!parsed.success) return { values, error: 'Please check your name, phone number (10-15 digits), state, village and 6-digit pincode.' }
+  if (!LATIN.test(parsed.data.name) || !LATIN.test(parsed.data.village)) {
+    return { values, error: 'Please write your name and village in English letters, so they print correctly on your invoice.' }
+  }
   const gstin = parsed.data.gstin
   if (gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) {
-    return { error: 'That GSTIN does not look valid. Leave it empty if you do not need a business invoice.' }
+    return { values, error: 'That GSTIN does not look valid. Leave it empty if you do not need a business invoice.' }
   }
 
   const { error } = await db.from('profiles').upsert({
@@ -37,8 +48,8 @@ export async function saveProfile(_prev: { error?: string }, form: FormData): Pr
     village: parsed.data.village,
     pincode: parsed.data.pincode,
     gstin: gstin || null,
-    marketing_consent: form.get('marketing') === 'on',
+    marketing_consent: values.marketing,
   })
-  if (error) return { error: 'Could not save. Please try again.' }
+  if (error) return { values, error: 'Could not save. Please try again.' }
   redirect(safeNext(form.get('next')))
 }

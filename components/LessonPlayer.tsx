@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import BrowserNotice from '@/components/BrowserNotice'
 
 const MESSAGES: Record<string, string> = {
   login_required: 'Please log in to watch this lesson.',
@@ -40,16 +42,22 @@ function loadPlayerApi(): Promise<void> {
 /**
  * The video ID never reaches the page. Pressing Play asks the server for a
  * short-lived code, then renders the iframe. When `track` is true (enrolled
- * students) the position is saved every 30 seconds and on pause.
+ * students) the position is saved every 30 seconds, on pause, at the end, and when
+ * the student leaves the lesson. `autoStart` asks for the code without a second click.
  */
 export default function LessonPlayer({
-  lessonId, track = false, startAt = 0, title,
-}: { lessonId: string; track?: boolean; startAt?: number; title: string }) {
+  lessonId, track = false, startAt = 0, title, completed = false, autoStart = false,
+}: { lessonId: string; track?: boolean; startAt?: number; title: string; completed?: boolean; autoStart?: boolean }) {
   const [src, setSrc] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const iframe = useRef<HTMLIFrameElement>(null)
   const player = useRef<VdoPlayerApi | null>(null)
+  const router = useRouter()
+  // Read once per lesson. Refreshing the page data must not move a video that is playing.
+  const resumeAt = useRef(startAt)
+  const done = useRef(completed)
+  const started = useRef(false)
 
   async function play() {
     setLoading(true); setError(null)
@@ -69,25 +77,47 @@ export default function LessonPlayer({
   }
 
   useEffect(() => {
+    if (!autoStart || started.current) return
+    started.current = true
+    void play()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the player appears
+  }, [autoStart])
+
+  useEffect(() => {
     if (!src || !track) return
     let timer: ReturnType<typeof setInterval> | undefined
     let stopped = false
+    let lastPosition = 0
 
     async function save() {
       const v = player.current?.video
       if (!v || stopped) return
+      await send(v.currentTime || 0, v.duration || undefined)
+    }
+
+    async function send(position: number, duration?: number) {
       const res = await fetch(`/api/lessons/${lessonId}/progress`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ position: v.currentTime || 0, duration: v.duration || undefined }),
+        body: JSON.stringify({ position, duration }),
+        keepalive: true, // lets the last save finish while the page is closing
       }).catch(() => null)
-      if (res && !res.ok) {
-        const data = await res.json().catch(() => ({}))
-        if (data.error === 'playing_elsewhere') {
-          v.pause()
-          setError(MESSAGES.playing_elsewhere)
-        }
+      if (!res) return
+      const data = await res.json().catch(() => ({}))
+      if (data.error === 'playing_elsewhere' && !stopped) {
+        player.current?.video.pause()
+        setError(MESSAGES.playing_elsewhere)
       }
+      if (data.completed && !done.current) {
+        done.current = true
+        router.refresh() // ticks the lesson in the list
+      }
+    }
+
+    // The position is remembered as it plays, because the player is gone by the time we leave.
+    let duration: number | undefined
+    function saveOnLeave() {
+      if (!stopped && lastPosition > 0) void send(lastPosition, duration)
     }
 
     loadPlayerApi().then(() => {
@@ -95,17 +125,29 @@ export default function LessonPlayer({
       const p = new window.VdoPlayer(iframe.current)
       player.current = p
       p.video.addEventListener('loadeddata', () => {
-        if (startAt > 5) p.video.currentTime = startAt
+        if (resumeAt.current > 5) p.video.currentTime = resumeAt.current
+      })
+      p.video.addEventListener('timeupdate', () => {
+        lastPosition = p.video.currentTime || lastPosition
+        duration = p.video.duration || duration
       })
       p.video.addEventListener('pause', save)
+      p.video.addEventListener('ended', save)
       timer = setInterval(save, 30_000)
     }).catch(() => undefined)
 
-    return () => { stopped = true; if (timer) clearInterval(timer) }
-  }, [src, track, lessonId, startAt])
+    window.addEventListener('pagehide', saveOnLeave)
+    return () => {
+      saveOnLeave()
+      stopped = true
+      window.removeEventListener('pagehide', saveOnLeave)
+      if (timer) clearInterval(timer)
+    }
+  }, [src, track, lessonId, router])
 
   return (
     <div>
+      <BrowserNotice className="mb-2" />
       <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-slate-900">
         {src ? (
           <iframe
