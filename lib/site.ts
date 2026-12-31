@@ -1,33 +1,30 @@
-// Editable marketing copy for the sales page. Every value here is a placeholder:
-// replace it with your own content before launch.
+// Shared facts about Chirveda Tech. Course-specific title, price and lessons
+// come from the database. Leave audience and instructor empty until the real
+// words exist; the sales page hides those sections while they are empty.
 
 export const site = {
   name: 'Chirveda Tech',
-  headline: 'Learn [the skill] and [the result], at your own pace',
-  subheadline: 'About 15 recorded video lessons with downloadable PDFs and lifetime access.',
-  audienceFor: [
-    'Describe the first kind of person who gets the most from this course',
-    'Describe the second kind of person',
-    'Describe the third kind of person',
-  ],
-  audienceNotFor: [
-    'Describe who should not buy',
-    'Describe a second kind of person who should not buy',
-  ],
+  headline: 'Recorded courses from Chirveda Tech',
+  subheadline: 'Each course is sold and taught separately. Watch the lessons on this site.',
+  audienceFor: [] as string[],
+  audienceNotFor: [] as string[],
   instructor: {
-    name: 'Instructor name',
-    bio: 'Write two or three sentences about your experience and the clients you have worked with.',
+    name: '',
+    bio: '',
     photo: '' as string, // e.g. '/instructor.jpg' placed in /public
   },
-  included: ['About 15 video lessons', 'Course PDFs', 'Access period: set this to match your decision'],
+  included: [
+    'Watch on a phone, tablet, or computer',
+    'An account works on up to two devices',
+    'A GST invoice after payment',
+  ],
   // Real testimonials only, with permission. The section stays hidden while this is empty.
   testimonials: [] as { quote: string; name: string }[],
   faq: [
     { q: 'Which devices can I use?', a: 'Phones, tablets and computers. Each account works on up to two devices.' },
-    { q: 'How long do I have access?', a: 'State your access period here.' },
-    { q: 'What is the refund policy?', a: 'State your refund rule here and link to the Refund page.' },
     { q: 'Do I get a GST invoice?', a: 'Yes. A tax invoice is available in your account right after payment.' },
-    { q: 'Can I download the videos?', a: 'No. Videos are DRM-protected and stream only on this site.' },
+    { q: 'Can I download the videos?', a: 'No. Videos are protected and stream only on this site.' },
+    { q: 'What is the refund policy?', a: 'Read the refund rules before you pay.', href: '/refund', hrefLabel: 'Refund policy' },
   ],
 }
 

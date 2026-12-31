@@ -1,8 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Script from 'next/script'
 import { useRouter } from 'next/navigation'
+import { formatINR } from '@/lib/pricing'
+import { quoteCheckout, type CheckoutQuote } from '@/app/checkout/actions'
 
 const MESSAGES: Record<string, string> = {
   login_required: 'Please log in first.',
@@ -19,11 +21,40 @@ declare global {
   interface Window { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void; on: (e: string, cb: () => void) => void } }
 }
 
-export default function CheckoutButton({ slug, label }: { slug: string; label: string }) {
+export default function CheckoutButton({ slug, initial }: { slug: string; initial: CheckoutQuote }) {
   const router = useRouter()
   const [coupon, setCoupon] = useState('')
+  const [quote, setQuote] = useState(initial)
+  const [checking, setChecking] = useState(false)
+  const [couponError, setCouponError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const code = coupon.trim()
+    if (!code) {
+      setQuote(initial)
+      setCouponError(null)
+      setChecking(false)
+      return
+    }
+    let cancelled = false
+    setChecking(true)
+    const handle = setTimeout(() => {
+      void quoteCheckout(slug, code).then((result) => {
+        if (cancelled) return
+        if (result.quote) {
+          setQuote(result.quote)
+          setCouponError(null)
+        } else {
+          setQuote(initial)
+          setCouponError(result.error ?? 'That coupon code is not valid.')
+        }
+        setChecking(false)
+      })
+    }, 400)
+    return () => { cancelled = true; clearTimeout(handle) }
+  }, [coupon, initial, slug])
 
   async function pay() {
     setBusy(true); setError(null)
@@ -60,11 +91,21 @@ export default function CheckoutButton({ slug, label }: { slug: string; label: s
   return (
     <div className="space-y-3">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+      <dl className="card space-y-2 text-sm">
+        <div className="flex justify-between"><dt>Course fee</dt><dd>{formatINR(quote.base)}</dd></div>
+        {quote.discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Coupon</dt><dd>− {formatINR(quote.discount)}</dd></div>}
+        <div className="flex justify-between"><dt>GST @ {quote.gstPercent}%</dt><dd>{formatINR(quote.gst)}</dd></div>
+        <div className="flex justify-between border-t pt-2 text-base font-bold"><dt>Total</dt><dd>{formatINR(quote.total)}</dd></div>
+      </dl>
+      <label className="block text-sm font-medium" htmlFor="coupon">Coupon code (optional)</label>
       <input
-        className="input" placeholder="Coupon code (optional)" value={coupon}
-        onChange={(e) => setCoupon(e.target.value.toUpperCase())} maxLength={40}
+        id="coupon" className="input" placeholder="Enter a code" value={coupon}
+        onChange={(e) => setCoupon(e.target.value.toUpperCase())} maxLength={40} autoComplete="off"
       />
-      <button className="btn w-full" onClick={pay} disabled={busy}>{busy ? 'Please wait…' : label}</button>
+      {checking && <p className="text-sm text-slate-500">Checking the code…</p>}
+      {couponError && <p role="alert" className="text-sm text-red-600">{couponError}</p>}
+      {!checking && !couponError && quote.discount > 0 && <p className="text-sm text-emerald-700">Coupon applied. GST is calculated after the discount.</p>}
+      <button className="btn w-full" onClick={pay} disabled={busy || checking || Boolean(couponError)}>{busy ? 'Please wait…' : `Pay ${formatINR(quote.total)}`}</button>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
     </div>
   )

@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { db } from '@/lib/db'
 import { getUser } from '@/lib/auth'
 import { removeDevice } from './actions'
+import { deviceLabel } from '@/lib/device-label'
 
 export const metadata: Metadata = { title: 'Your devices', robots: { index: false } }
 
@@ -34,7 +35,7 @@ export default async function DevicesPage({ searchParams }: { searchParams: Prom
         {(devices ?? []).map((d: any) => (
           <li key={d.device_id} className="card card-hover flex items-center justify-between gap-4">
             <div className="min-w-0 text-sm">
-              <p className="truncate font-medium">{d.user_agent ?? 'Unknown device'}</p>
+              <p className="truncate font-medium">{deviceLabel(d.user_agent)}</p>
               <p className="text-slate-500">
                 Last used {new Date(d.last_seen).toLocaleString('en-IN')}
                 {d.device_id === current && ' · this device'}

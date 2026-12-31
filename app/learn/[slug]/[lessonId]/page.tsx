@@ -8,7 +8,12 @@ import { getEnrollment, getProgress } from '@/lib/student'
 import LessonPlayer from '@/components/LessonPlayer'
 import LessonNav from '@/components/LessonNav'
 
-export const metadata: Metadata = { title: 'Lesson', robots: { index: false } }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; lessonId: string }> }): Promise<Metadata> {
+  const { slug, lessonId } = await params
+  const catalog = await getCatalog(slug).catch(() => null)
+  const lesson = catalog ? flattenLessons(catalog).find((item) => item.id === lessonId) : undefined
+  return { title: lesson?.title ?? 'Lesson', robots: { index: false } }
+}
 
 export default async function LessonPage({ params }: { params: Promise<{ slug: string; lessonId: string }> }) {
   const { slug, lessonId } = await params
@@ -31,6 +36,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0">
+        <p className="mb-3 text-sm font-semibold text-emerald-700">{catalog.course.title}</p>
         <LessonPlayer
           key={lesson.id}
           lessonId={lesson.id}

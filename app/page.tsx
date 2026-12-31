@@ -23,8 +23,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
     console.error('[home] catalog unavailable', err)
   }
   const query = ((await searchParams).q ?? '').trim()
+  const needle = query.toLowerCase()
   const visible = query
-    ? courses.filter((course) => `${course.title} ${course.description ?? ''}`.toLowerCase().includes(query.toLowerCase()))
+    ? courses.filter((course) => `${course.title} ${course.description ?? ''} ${course.lessonTitles.join(' ')}`.toLowerCase().includes(needle))
     : courses
 
   if (courses.length === 0) {
@@ -50,13 +51,35 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <ul className="mt-8 grid gap-5 md:grid-cols-2">
         {visible.map((c) => {
           const price = computePrice(c.price_paise, c.gst_percent)
+          const length = lengthLabel(c.durationSeconds)
+          const lessonHit = query
+            ? c.lessonTitles.find((title) => title.toLowerCase().includes(query.toLowerCase()))
+            : undefined
           return (
             <li key={c.id}>
               <Link href={`/courses/${c.slug}`} className="card card-hover flex h-full flex-col">
-                <h2 className="text-2xl font-extrabold tracking-tight">{c.title}</h2>
-                {c.description && <p className="mt-2 flex-1 text-slate-600">{c.description}</p>}
-                <p className="mt-4 text-sm text-slate-500">{c.lessonCount} lessons</p>
-                <p className="mt-1 text-2xl font-extrabold">{formatINR(price.total)}</p>
+                <div className="flex items-start gap-4">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-xl font-bold text-emerald-800" aria-hidden>
+                    {c.title.trim().slice(0, 1).toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="text-2xl font-extrabold tracking-tight">{c.title}</h2>
+                    <p className="mt-1 text-sm text-slate-500">
+                      {c.lessonCount} {c.lessonCount === 1 ? 'lesson' : 'lessons'}
+                      {length ? ` · ${length}` : ''}
+                    </p>
+                  </div>
+                </div>
+                {c.previewCount > 0 && (
+                  <p className="mt-3 w-fit rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                    {c.previewCount} free {c.previewCount === 1 ? 'preview' : 'previews'}
+                  </p>
+                )}
+                {c.description && <p className="mt-3 flex-1 text-slate-600">{c.description}</p>}
+                {lessonHit && (
+                  <p className="mt-2 text-sm text-slate-600">Includes the lesson “{lessonHit}”.</p>
+                )}
+                <p className="mt-4 text-2xl font-extrabold">{formatINR(price.total)}</p>
                 <p className="text-xs text-slate-500">{formatINR(price.base)} + {formatINR(price.gst)} GST</p>
                 <span className="btn mt-5">View course</span>
               </Link>
@@ -66,4 +89,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       </ul>
     </div>
   )
+}
+
+function lengthLabel(seconds: number): string | null {
+  if (!seconds) return null
+  const minutes = Math.round(seconds / 60)
+  if (minutes < 60) return `${Math.max(minutes, 1)} min`
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return rest ? `${hours}h ${rest}m` : `${hours}h`
 }
