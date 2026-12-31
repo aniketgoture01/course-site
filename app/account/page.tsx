@@ -95,7 +95,7 @@ export default async function AccountPage() {
               {deviceCount} of {MAX_DEVICES}
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-600">A course can be watched on up to {MAX_DEVICES} devices.</p>
+          <p className="mt-1 text-sm text-slate-600">A course can be watched on up to {MAX_DEVICES} devices. Each browser counts as one.</p>
           {deviceCount === 0 ? (
             <p className="mt-4 text-sm text-slate-600">No devices yet.</p>
           ) : (
