@@ -1,6 +1,7 @@
 import 'server-only'
 import { db } from '@/lib/db'
 import { sendEmail, esc } from '@/lib/email'
+import { MAX_DEVICES } from '@/lib/site'
 
 const site = () => process.env.SITE_URL || 'http://localhost:3000'
 const support = () => process.env.SUPPORT_EMAIL || ''
@@ -30,7 +31,7 @@ export async function sendWelcome(razorpayOrderId: string): Promise<boolean> {
       html: `<p>Thank you for enrolling in <strong>${esc(course.title)}</strong>.</p>
 <p><a href="${site()}/learn/${esc(course.slug)}">Start learning</a></p>
 <p>How to log in: open the site, enter this email address (${esc(email)}), and type the 6-digit code we send you.
-You can use up to two devices.</p>
+You can use up to ${MAX_DEVICES} devices.</p>
 <p>Your tax invoice: <a href="${site()}/api/invoices/${order.id}">download</a> (log in first).</p>
 <p>Questions? Write to ${esc(support())}.</p>`,
     })

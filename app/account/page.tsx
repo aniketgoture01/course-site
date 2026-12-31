@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { requireUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { formatINR } from '@/lib/pricing'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { signOut } from '@/app/login/actions'
-import { deviceLabel } from '@/lib/device-label'
+import { deviceLabel, isWatching } from '@/lib/device-label'
+import DeviceBadges from '@/components/DeviceBadges'
+import { MAX_DEVICES } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Account', robots: { index: false } }
 
@@ -24,11 +27,13 @@ const statusStyle: Record<string, string> = {
 
 export default async function AccountPage() {
   const user = await requireUser('/account')
-  const [{ data: orders }, { data: devices }] = await Promise.all([
+  const current = (await cookies()).get('device_id')?.value
+  const [{ data: orders }, { data: devices }, { data: lock }] = await Promise.all([
     db.from('orders').select('id, status, total_paise, invoice_no, created_at, courses(title)')
       .eq('user_id', user.id).order('created_at', { ascending: false }),
     db.from('devices').select('device_id, user_agent, last_seen').eq('user_id', user.id)
       .order('last_seen', { ascending: false }),
+    db.from('playback_locks').select('device_id, last_seen').eq('user_id', user.id).maybeSingle(),
   ])
   const place = [user.village, user.state, user.pincode].filter(Boolean).join(', ')
   const deviceCount = devices?.length ?? 0
@@ -87,10 +92,10 @@ export default async function AccountPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold">Devices</h2>
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
-              {deviceCount} of 2
+              {deviceCount} of {MAX_DEVICES}
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-600">A course can be watched on two devices.</p>
+          <p className="mt-1 text-sm text-slate-600">A course can be watched on up to {MAX_DEVICES} devices.</p>
           {deviceCount === 0 ? (
             <p className="mt-4 text-sm text-slate-600">No devices yet.</p>
           ) : (
@@ -103,6 +108,7 @@ export default async function AccountPage() {
                       Last used {formatDateTime(d.last_seen)}
                     </p>
                   </div>
+                  <DeviceBadges current={d.device_id === current} watching={isWatching(lock, d.device_id)} />
                 </li>
               ))}
             </ul>
