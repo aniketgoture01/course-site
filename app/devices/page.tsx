@@ -4,8 +4,10 @@ import { redirect } from 'next/navigation'
 import { db } from '@/lib/db'
 import { getUser } from '@/lib/auth'
 import { removeDevice } from './actions'
-import { deviceLabel } from '@/lib/device-label'
+import { deviceLabel, isWatching } from '@/lib/device-label'
 import { formatDateTime } from '@/lib/format'
+import DeviceBadges from '@/components/DeviceBadges'
+import { MAX_DEVICES } from '@/lib/site'
 import ConfirmButton from '@/components/ConfirmButton'
 
 export const metadata: Metadata = { title: 'Your devices', robots: { index: false } }
@@ -16,16 +18,18 @@ export default async function DevicesPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams
   const current = (await cookies()).get('device_id')?.value
 
-  const { data: devices } = await db
-    .from('devices').select('device_id, user_agent, last_seen')
-    .eq('user_id', user.id).order('last_seen', { ascending: false })
+  const [{ data: devices }, { data: lock }] = await Promise.all([
+    db.from('devices').select('device_id, user_agent, last_seen')
+      .eq('user_id', user.id).order('last_seen', { ascending: false }),
+    db.from('playback_locks').select('device_id, last_seen').eq('user_id', user.id).maybeSingle(),
+  ])
   const mine = (devices ?? []).some((d: any) => d.device_id === current)
 
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
       <h1 className="text-2xl font-bold">{mine ? 'Your devices' : 'Device limit reached'}</h1>
       <p className="mt-2 text-slate-600">
-        Each account works on up to two devices.
+        Each account works on up to {MAX_DEVICES} devices.
         {!mine && ' Remove one below to use this device.'}
       </p>
       {sp.error === 'limit' && (
@@ -42,14 +46,15 @@ export default async function DevicesPage({ searchParams }: { searchParams: Prom
                 Last used {formatDateTime(d.last_seen)}
               </p>
             </div>
-            {d.device_id === current ? (
-              <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">This device</span>
-            ) : (
-              <form action={removeDevice}>
-                <input type="hidden" name="device" value={d.device_id} />
-                <ConfirmButton className="btn-ghost text-sm" message="Remove this device? You can remove only 2 devices in 30 days.">Remove</ConfirmButton>
-              </form>
-            )}
+            <div className="flex shrink-0 items-center gap-3">
+              <DeviceBadges current={d.device_id === current} watching={isWatching(lock, d.device_id)} />
+              {d.device_id !== current && (
+                <form action={removeDevice}>
+                  <input type="hidden" name="device" value={d.device_id} />
+                  <ConfirmButton className="btn-ghost text-sm" message="Remove this device? You can remove only 2 devices in 30 days.">Remove</ConfirmButton>
+                </form>
+              )}
+            </div>
           </li>
         ))}
       </ul>

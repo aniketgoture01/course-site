@@ -71,10 +71,12 @@ begin
   end;
   assert ok, 'a paid enrollment must refuse an expiry date';
 
-  -- Devices: two allowed, third refused until one is removed.
-  assert register_device(u, gen_random_uuid(), 'a');
-  assert register_device(u, '00000000-0000-0000-0000-0000000000d2', 'b');
-  assert not register_device(u, gen_random_uuid(), 'c');
+  -- Devices: five allowed, sixth refused until one is removed.
+  for i in 1..4 loop
+    assert register_device(u, gen_random_uuid(), 'a'), 'five devices must be allowed';
+  end loop;
+  assert register_device(u, '00000000-0000-0000-0000-0000000000d2', 'b'), 'five devices must be allowed';
+  assert not register_device(u, gen_random_uuid(), 'c'), 'a sixth device must be refused';
   assert register_device(u, '00000000-0000-0000-0000-0000000000d2', 'b'); -- known device still works
   assert remove_device(u, '00000000-0000-0000-0000-0000000000d2') = 'removed';
   assert register_device(u, gen_random_uuid(), 'c');
