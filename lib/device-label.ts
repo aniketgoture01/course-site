@@ -20,7 +20,7 @@ export function deviceLabel(ua: string | null): string {
 
 export type PlaybackLock = { device_id: string; last_seen: string } | null
 
-/** The player reports every 30 seconds. After 90 quiet seconds `claim_playback` treats it as stopped, so this does too. */
+/** The player reports every 30 seconds while playing, and a pause clears the record. After 90 quiet seconds `claim_playback` treats it as stopped, so this does too. */
 export function isWatching(lock: PlaybackLock, deviceId: string, now = Date.now()): boolean {
   return lock?.device_id === deviceId && now - Date.parse(lock.last_seen) <= 90_000
 }
