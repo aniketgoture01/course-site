@@ -5,20 +5,24 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { site } from '@/lib/site'
 
-const links = [
-  { href: '/my-courses', label: 'My courses' },
-  { href: '/account', label: 'Account' },
-]
-
 export type HeaderCourse = { slug: string; title: string }
+export type HeaderUser = { name: string | null; email: string } | null
+
+function accountLabel(user: HeaderUser) {
+  const first = user?.name?.trim().split(/\s+/)[0]
+  return first || 'Account'
+}
 
 function mark(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   return parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || '?'
 }
 
-export default function SiteHeader({ courses }: { courses: HeaderCourse[] }) {
+export default function SiteHeader({ courses, user }: { courses: HeaderCourse[]; user: HeaderUser }) {
   const path = usePathname()
+  const links = user
+    ? [{ href: '/my-courses', label: 'My courses' }, { href: '/account', label: accountLabel(user) }]
+    : [{ href: '/login', label: 'Log in' }]
   const [open, setOpen] = useState(false)
   const [explore, setExplore] = useState(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -71,7 +75,7 @@ export default function SiteHeader({ courses }: { courses: HeaderCourse[] }) {
           {links.map((l) => <NavLink key={l.href} href={l.href} label={l.label} path={path} />)}
         </div>
       </nav>
-      <ExplorePanel courses={courses} open={explore} onEnter={showExplore} onLeave={hideExplore} />
+      <ExplorePanel courses={courses} user={user} open={explore} onEnter={showExplore} onLeave={hideExplore} />
       {open && (
         <div id="site-menu" className="flex flex-col gap-3 border-t border-white/15 px-4 py-3 md:hidden">
           <SearchForm id="course-search-menu" />
@@ -104,7 +108,7 @@ function SearchForm({ id, className = '' }: { id: string; className?: string }) 
   )
 }
 
-function ExplorePanel({ courses, open, onEnter, onLeave }: { courses: HeaderCourse[]; open: boolean; onEnter: () => void; onLeave: () => void }) {
+function ExplorePanel({ courses, user, open, onEnter, onLeave }: { courses: HeaderCourse[]; user: HeaderUser; open: boolean; onEnter: () => void; onLeave: () => void }) {
   return (
     <div
       className={`absolute left-0 right-0 top-full hidden origin-top border-t border-slate-200 bg-white text-slate-900 shadow-xl transition duration-200 md:block ${open ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-2 opacity-0'}`}
@@ -121,8 +125,14 @@ function ExplorePanel({ courses, open, onEnter, onLeave }: { courses: HeaderCour
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Your learning</h2>
           <ul className="mt-3 space-y-1">
-            <MenuCard href="/my-courses" title="My courses" detail="Continue watching" />
-            <MenuCard href="/account" title="Account" detail="Profile, devices and invoices" />
+            {user ? (
+              <>
+                <MenuCard href="/my-courses" title="My courses" detail="Continue watching" />
+                <MenuCard href="/account" title={accountLabel(user)} detail="Profile, password and invoices" />
+              </>
+            ) : (
+              <MenuCard href="/login" title="Log in" detail="Password or email code" />
+            )}
           </ul>
         </div>
       </div>

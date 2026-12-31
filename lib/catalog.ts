@@ -31,24 +31,34 @@ export type CourseCard = {
   price_paise: number
   gst_percent: number
   lessonCount: number
+  previewCount: number
+  durationSeconds: number
+  lessonTitles: string[]
 }
 
-/** Every published course, for the homepage catalog. */
+/** Every published course that has at least one lesson. Empty courses stay in admin. */
 export async function listPublishedCourses(): Promise<CourseCard[]> {
   const { data } = await db
     .from('courses')
-    .select('id, slug, title, description, price_paise, gst_percent, modules(lessons(id))')
+    .select('id, slug, title, description, price_paise, gst_percent, modules(lessons(id, title, duration_seconds, is_preview))')
     .eq('is_published', true)
     .order('title')
-  return (data ?? []).map((c: any) => ({
-    id: c.id,
-    slug: c.slug,
-    title: c.title,
-    description: c.description,
-    price_paise: c.price_paise,
-    gst_percent: Number(c.gst_percent),
-    lessonCount: (c.modules ?? []).reduce((n: number, m: any) => n + (m.lessons?.length ?? 0), 0),
-  }))
+  return (data ?? []).flatMap((c: any) => {
+    const lessons = (c.modules ?? []).flatMap((m: any) => m.lessons ?? [])
+    if (lessons.length === 0) return []
+    return [{
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      description: c.description,
+      price_paise: c.price_paise,
+      gst_percent: Number(c.gst_percent),
+      lessonCount: lessons.length,
+      previewCount: lessons.filter((l: any) => l.is_preview).length,
+      durationSeconds: lessons.reduce((n: number, l: any) => n + (l.duration_seconds ?? 0), 0),
+      lessonTitles: lessons.map((l: any) => l.title as string),
+    }]
+  })
 }
 
 /**

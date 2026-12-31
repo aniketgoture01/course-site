@@ -4,6 +4,7 @@ import { getUser } from '@/lib/auth'
 import { decideAccess } from '@/lib/access'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { captureError } from '@/lib/log'
+import { postVdoCipher } from '@/lib/vdocipher'
 
 const fail = (error: string, status: number) => Response.json({ error }, { status })
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -57,27 +58,35 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   }
 
   const mark = user ? `${user.email} ${user.phone ?? ''}`.trim() : 'Free preview'
-  const res = await fetch(`https://dev.vdocipher.com/api/videos/${lesson.vdocipher_id}/otp`, {
-    method: 'POST',
-    cache: 'no-store',
-    headers: {
-      Authorization: `Apisecret ${process.env.VDOCIPHER_API_SECRET}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      ttl: 300,
-      annotate: JSON.stringify([{
-        type: 'rtext', text: mark, alpha: '0.50',
-        color: '0xFFFFFF', size: '15', interval: '5000', skip: '10000',
-      }]),
-    }),
-  })
-  if (!res.ok) {
-    captureError(new Error(`VdoCipher OTP request failed: ${res.status}`), 'play.vdocipher', { lessonId: id, status: res.status })
+  const secret = process.env.VDOCIPHER_API_SECRET
+  if (!secret || !lesson.vdocipher_id) return fail('video_unavailable', 502)
+
+  let otp: string
+  let playbackInfo: string
+  try {
+    const res = await postVdoCipher(
+      `https://dev.vdocipher.com/api/videos/${lesson.vdocipher_id}/otp`,
+      secret,
+      {
+        ttl: 300,
+        annotate: JSON.stringify([{
+          type: 'rtext', text: mark, alpha: '0.50',
+          color: '0xFFFFFF', size: '15', interval: '5000', skip: '10000',
+        }]),
+      },
+    )
+    const body = (res.json ?? {}) as { otp?: string; playbackInfo?: string }
+    if (res.status < 200 || res.status >= 300 || !body.otp || !body.playbackInfo) {
+      captureError(new Error(`VdoCipher OTP request failed: ${res.status}`), 'play.vdocipher', { lessonId: id, status: res.status })
+      return fail('video_unavailable', 502)
+    }
+    otp = body.otp
+    playbackInfo = body.playbackInfo
+  } catch (err) {
+    captureError(err, 'play.vdocipher', { lessonId: id })
     return fail('video_unavailable', 502)
   }
 
   await db.from('play_logs').insert({ user_id: user?.id ?? null, lesson_id: id, ip: clientIp(h) })
-  const { otp, playbackInfo } = await res.json()
   return Response.json({ otp, playbackInfo }, { headers: { 'Cache-Control': 'no-store' } })
 }

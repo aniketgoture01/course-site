@@ -11,8 +11,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (!user) redirect(`/login?next=${encodeURIComponent('/onboarding')}`)
   return (
     <div className="mx-auto max-w-sm px-4 py-12">
-      <h1 className="mb-1 text-2xl font-bold">Tell us about you</h1>
-      <p className="mb-6 text-sm text-slate-600">Used for your invoice and your video watermark.</p>
+      <h1 className="page-title mb-1">Tell us about you</h1>
+      <p className="mb-6 text-sm text-slate-600">Two short groups: the address on your invoice, then the phone on your video watermark.</p>
       <ProfileForm next={safeNext(next)} initial={user} />
     </div>
   )

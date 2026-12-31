@@ -65,16 +65,22 @@ export default function CourseSales({ catalog }: { catalog: Catalog }) {
         </dl>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-6 px-4 py-14 md:grid-cols-2">
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
-          <h2 className="mb-3 font-bold text-emerald-900">This course is for you if</h2>
-          <ul className="space-y-2 text-emerald-950">{site.audienceFor.map((t) => <li key={t} className="flex gap-2"><span className="mt-0.5 text-emerald-600">✓</span><span>{t}</span></li>)}</ul>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-          <h2 className="mb-3 font-bold">This course is not for you if</h2>
-          <ul className="space-y-2 text-slate-700">{site.audienceNotFor.map((t) => <li key={t} className="flex gap-2"><span className="mt-0.5 text-slate-400">–</span><span>{t}</span></li>)}</ul>
-        </div>
-      </section>
+      {(site.audienceFor.length > 0 || site.audienceNotFor.length > 0) && (
+        <section className="mx-auto grid max-w-5xl gap-6 px-4 py-14 md:grid-cols-2">
+          {site.audienceFor.length > 0 && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+              <h2 className="mb-3 font-bold text-emerald-900">This course is for you if</h2>
+              <ul className="space-y-2 text-emerald-950">{site.audienceFor.map((t) => <li key={t} className="flex gap-2"><span className="mt-0.5 text-emerald-600">✓</span><span>{t}</span></li>)}</ul>
+            </div>
+          )}
+          {site.audienceNotFor.length > 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+              <h2 className="mb-3 font-bold">This course is not for you if</h2>
+              <ul className="space-y-2 text-slate-700">{site.audienceNotFor.map((t) => <li key={t} className="flex gap-2"><span className="mt-0.5 text-slate-400">–</span><span>{t}</span></li>)}</ul>
+            </div>
+          )}
+        </section>
+      )}
 
       <section id="curriculum" className="bg-slate-50 py-14">
         <div className="mx-auto max-w-3xl px-4">
@@ -95,18 +101,20 @@ export default function CourseSales({ catalog }: { catalog: Catalog }) {
         </ul>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 pb-6">
-        <div className="flex items-center gap-5 rounded-2xl bg-slate-950 p-6 text-white md:p-8">
-          {site.instructor.photo
-            ? <img src={site.instructor.photo} alt={site.instructor.name} className="h-20 w-20 shrink-0 rounded-full object-cover" />
-            : <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-2xl font-bold">{site.instructor.name.slice(0, 1)}</div>}
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-200">Your instructor</p>
-            <p className="mt-1 text-xl font-bold">{site.instructor.name}</p>
-            <p className="mt-1 text-slate-300">{site.instructor.bio}</p>
+      {site.instructor.name && (
+        <section className="mx-auto max-w-3xl px-4 pb-6">
+          <div className="flex items-center gap-5 rounded-2xl bg-slate-950 p-6 text-white md:p-8">
+            {site.instructor.photo
+              ? <img src={site.instructor.photo} alt={site.instructor.name} className="h-20 w-20 shrink-0 rounded-full object-cover" />
+              : <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-2xl font-bold">{site.instructor.name.slice(0, 1)}</div>}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-200">Your instructor</p>
+              <p className="mt-1 text-xl font-bold">{site.instructor.name}</p>
+              <p className="mt-1 text-slate-300">{site.instructor.bio}</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {site.testimonials.length > 0 && (
         <section className="mx-auto max-w-3xl px-4 py-8">
@@ -133,7 +141,10 @@ export default function CourseSales({ catalog }: { catalog: Catalog }) {
               <span>{f.q}</span>
               <span className="chevron text-slate-400" aria-hidden="true">▾</span>
             </summary>
-            <p className="mt-2 text-slate-600">{f.a}</p>
+            <p className="mt-2 text-slate-600">
+              {f.a}{' '}
+              {'href' in f && f.href && <a className="font-semibold text-emerald-700 underline" href={f.href}>{f.hrefLabel}</a>}
+            </p>
           </details>
         ))}</div>
       </section>

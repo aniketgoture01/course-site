@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { formatINR } from '@/lib/pricing'
 import { signOut } from '@/app/login/actions'
+import { deviceLabel } from '@/lib/device-label'
 
 export const metadata: Metadata = { title: 'Account', robots: { index: false } }
 
@@ -11,23 +12,6 @@ function initials(name: string | null) {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean)
   const letters = parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '')
   return letters.join('') || '?'
-}
-
-function deviceName(ua: string | null) {
-  if (!ua) return 'Unknown device'
-  const browser = /Edg\//.test(ua) ? 'Edge'
-    : /OPR\//.test(ua) ? 'Opera'
-    : /Chrome\//.test(ua) ? 'Chrome'
-    : /Firefox\//.test(ua) ? 'Firefox'
-    : /Safari\//.test(ua) ? 'Safari'
-    : 'Browser'
-  const os = /iPhone|iPad/.test(ua) ? 'iOS'
-    : /Android/.test(ua) ? 'Android'
-    : /Mac OS X/.test(ua) ? 'Mac'
-    : /Windows/.test(ua) ? 'Windows'
-    : /Linux/.test(ua) ? 'Linux'
-    : ''
-  return os ? `${browser} on ${os}` : browser
 }
 
 const statusLabel: Record<string, string> = { paid: 'Paid', created: 'Pending', refunded: 'Refunded' }
@@ -113,7 +97,7 @@ export default async function AccountPage() {
               {(devices ?? []).map((d: { device_id: string; user_agent: string | null; last_seen: string }) => (
                 <li key={d.device_id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                   <div className="min-w-0">
-                    <p className="font-medium">{deviceName(d.user_agent)}</p>
+                    <p className="font-medium">{deviceLabel(d.user_agent)}</p>
                     <p className="text-sm text-slate-500">
                       Last used {new Date(d.last_seen).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                     </p>

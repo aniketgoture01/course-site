@@ -4,6 +4,8 @@ import Script from 'next/script'
 import './globals.css'
 import SiteHeader from '@/components/SiteHeader'
 import { listPublishedCourses } from '@/lib/catalog'
+import { getUser } from '@/lib/auth'
+import { seller } from '@/lib/seller'
 import { site, siteUrl } from '@/lib/site'
 import { isProduction } from '@/lib/app-env'
 
@@ -21,21 +23,33 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Analytics load on the live site only, so test traffic never pollutes the numbers.
   const ga = isProduction() ? process.env.GA_ID : undefined
   const pixel = isProduction() ? process.env.META_PIXEL_ID : undefined
-  const courses = await listPublishedCourses()
-    .then((list) => list.map((course) => ({ slug: course.slug, title: course.title })))
-    .catch(() => [])
+  const [courses, user, business] = await Promise.all([
+    listPublishedCourses()
+      .then((list) => list.map((course) => ({ slug: course.slug, title: course.title })))
+      .catch(() => []),
+    getUser().catch(() => null),
+    Promise.resolve(seller()),
+  ])
   return (
     <html lang="en">
       <body>
-        <SiteHeader courses={courses} />
+        <SiteHeader courses={courses} user={user ? { name: user.name, email: user.email } : null} />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-emerald-100 bg-white py-8 text-sm text-slate-600">
-          <div className="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4">
-            <Link href="/terms">Terms</Link>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/refund">Refund policy</Link>
-            <Link href="/contact">Contact</Link>
-            <Link href="/about">About</Link>
+          <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="font-semibold text-slate-900">{business.name}</p>
+              {business.address && <p className="mt-1 max-w-sm">{business.address}</p>}
+              {business.state && <p>{business.state}</p>}
+              {business.gstin && <p>GSTIN {business.gstin}</p>}
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link href="/terms">Terms</Link>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/refund">Refund policy</Link>
+              <Link href="/contact">Contact</Link>
+              <Link href="/about">About</Link>
+            </div>
           </div>
         </footer>
 
