@@ -3,14 +3,19 @@ import { flattenLessons, type Catalog } from '@/lib/catalog'
 import { computePrice, formatINR } from '@/lib/pricing'
 import { site, siteUrl } from '@/lib/site'
 import Curriculum from '@/components/Curriculum'
+import { getUser } from '@/lib/auth'
+import { ownsForLife } from '@/lib/student'
 
 /** Sales page for one course. Title, price and lessons come from the database. */
-export default function CourseSales({ catalog }: { catalog: Catalog }) {
+export default async function CourseSales({ catalog }: { catalog: Catalog }) {
   const { course, modules } = catalog
   const lessons = flattenLessons(catalog)
   const previews = lessons.filter((l) => l.is_preview).length
   const price = computePrice(course.price_paise, Number(course.gst_percent))
   const buy = `/checkout/${course.slug}`
+  const user = await getUser().catch(() => null)
+  const owned = user ? await ownsForLife(user.id, course.id).catch(() => false) : false
+  const cta = owned ? { href: `/learn/${course.slug}`, label: 'Continue learning' } : { href: buy, label: 'Buy now' }
   const wa = process.env.WHATSAPP_NUMBER
   const previewModules = modules
     .map((m) => ({ ...m, lessons: m.lessons.filter((l) => l.is_preview).slice(0, 1) }))
@@ -42,13 +47,14 @@ export default function CourseSales({ catalog }: { catalog: Catalog }) {
             <p className="mt-4 max-w-xl text-lg text-slate-300">{blurb}</p>
             <p className="mt-8 text-4xl font-extrabold">{formatINR(price.total)}</p>
             <p className="mt-1 text-sm text-slate-400">{formatINR(price.base)} + {formatINR(price.gst)} GST</p>
+            <p className="mt-2 text-sm font-semibold text-emerald-200">One payment. Lifetime access.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={buy} className="btn text-lg shadow-lg shadow-emerald-900/40">Buy now</Link>
+              <Link href={cta.href} className="btn text-lg shadow-lg shadow-emerald-900/40">{cta.label}</Link>
               <a href="#curriculum" className="inline-flex items-center justify-center rounded-lg border border-white/20 px-5 py-3 font-semibold text-white hover:bg-white/10">See the lessons</a>
             </div>
           </div>
           <div className="rounded-2xl bg-white p-5 text-slate-900 shadow-2xl shadow-black/40">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-emerald-600">Watch free</p>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-emerald-700">Watch free</p>
             <p className="mb-4 font-semibold">Start with a preview. No login needed.</p>
             {previewModules.length > 0
               ? <Curriculum modules={previewModules} />
@@ -84,7 +90,7 @@ export default function CourseSales({ catalog }: { catalog: Catalog }) {
 
       <section id="curriculum" className="bg-slate-50 py-14">
         <div className="mx-auto max-w-3xl px-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Curriculum</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Curriculum</p>
           <h2 className="mt-1 text-3xl font-extrabold">What you will watch</h2>
           <p className="mb-6 mt-2 text-slate-600">{lessons.length} lessons in {modules.length} modules. Free previews play on this page. Paid lessons unlock after you buy.</p>
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
@@ -126,10 +132,10 @@ export default function CourseSales({ catalog }: { catalog: Catalog }) {
       )}
 
       <section className="mx-auto max-w-3xl px-4 py-14 text-center">
-        <div className="rounded-3xl bg-emerald-600 px-6 py-10 text-white">
+        <div className="rounded-3xl bg-emerald-700 px-6 py-10 text-white">
           <h2 className="text-3xl font-extrabold">{formatINR(price.total)}</h2>
           <p className="mt-1 text-emerald-100">{formatINR(price.base)} + GST @ {Number(course.gst_percent)}% ({formatINR(price.gst)})</p>
-          <Link href={buy} className="mt-6 inline-flex rounded-lg bg-white px-6 py-3 font-semibold text-emerald-700 hover:bg-emerald-50">Buy now</Link>
+          <Link href={cta.href} className="mt-6 inline-flex rounded-lg bg-white px-6 py-3 font-semibold text-emerald-700 hover:bg-emerald-50">{cta.label}</Link>
         </div>
       </section>
 
@@ -156,7 +162,7 @@ export default function CourseSales({ catalog }: { catalog: Catalog }) {
       )}
       <div className="fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-slate-200 bg-white p-3 md:hidden">
         <span className="font-bold">{formatINR(price.total)}</span>
-        <Link href={buy} className="btn flex-1">Buy now</Link>
+        <Link href={cta.href} className="btn flex-1">{cta.label}</Link>
       </div>
     </div>
   )

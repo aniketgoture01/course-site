@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { getUser } from '@/lib/auth'
 import { computePrice, couponProblem } from '@/lib/pricing'
 import { rateLimit } from '@/lib/rate-limit'
+import { ownsForLife } from '@/lib/student'
 
 // Created per request: the SDK throws if keys are missing, which would break `next build`.
 const razorpayClient = () =>
@@ -32,10 +33,8 @@ export async function POST(req: Request) {
     .eq('slug', parsed.data.slug).eq('is_published', true).maybeSingle()
   if (!course) return fail('not_found', 404)
 
-  const { data: owned } = await db.from('enrollments').select('status')
-    .eq('user_id', user.id).eq('course_id', course.id)
-    .eq('status', 'active').maybeSingle()
-  if (owned) return fail('already_enrolled', 409)
+  // Temporary access does not count as owning the course.
+  if (await ownsForLife(user.id, course.id)) return fail('already_enrolled', 409)
 
   let coupon = null
   if (parsed.data.coupon) {

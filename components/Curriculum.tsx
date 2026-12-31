@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import LessonPlayer from '@/components/LessonPlayer'
 import { formatDuration } from '@/lib/format'
 
@@ -12,6 +12,12 @@ export default function Curriculum({ modules }: { modules: Module[] }) {
   const [playing, setPlaying] = useState<Lesson | null>(null)
   const [openIds, setOpenIds] = useState<string[]>(() => modules[0] ? [modules[0].id] : [])
 
+  const playerBox = useRef<HTMLDivElement>(null)
+  // The player opens above the list, which can be off the screen when the button is far down.
+  useEffect(() => {
+    if (playing) playerBox.current?.scrollIntoView({ block: 'nearest' })
+  }, [playing])
+
   function toggle(id: string) {
     setOpenIds((ids) => ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])
   }
@@ -19,8 +25,8 @@ export default function Curriculum({ modules }: { modules: Module[] }) {
   return (
     <div className="space-y-3">
       {playing && (
-        <div>
-          <LessonPlayer key={playing.id} lessonId={playing.id} title={playing.title} />
+        <div ref={playerBox} className="scroll-mt-20 scroll-mb-4">
+          <LessonPlayer key={playing.id} lessonId={playing.id} title={playing.title} autoStart />
           <p className="mt-2 text-sm text-slate-600">Free preview: {playing.title}</p>
         </div>
       )}

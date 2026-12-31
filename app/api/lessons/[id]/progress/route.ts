@@ -40,13 +40,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { data: existing } = await db
     .from('progress').select('completed').eq('user_id', user.id).eq('lesson_id', id).maybeSingle()
 
+  const completed = isComplete(!!existing?.completed, position, duration)
   const { error } = await db.from('progress').upsert({
     user_id: user.id,
     lesson_id: id,
     position_seconds: position,
-    completed: isComplete(!!existing?.completed, position, duration),
+    completed,
     updated_at: new Date().toISOString(),
   })
   if (error) return fail('try_again', 500)
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, completed })
 }

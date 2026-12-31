@@ -14,6 +14,7 @@ export const site = {
     photo: '' as string, // e.g. '/instructor.jpg' placed in /public
   },
   included: [
+    'Lifetime access after you buy',
     'Watch on a phone, tablet, or computer',
     'An account works on up to two devices',
     'A GST invoice after payment',

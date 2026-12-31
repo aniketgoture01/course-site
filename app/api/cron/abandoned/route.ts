@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { sendAbandonedReminder } from '@/lib/notify'
 import { isCronAuthorized } from '@/lib/cron'
+import { ownsForLife } from '@/lib/student'
 
 // Emails buyers whose order is still 'created' after an hour, once only, and only
 // if they agreed to marketing emails. Triggered by Vercel Cron (see vercel.json).
@@ -19,8 +20,7 @@ export async function GET(req: Request) {
   let sent = 0
   for (const o of orders ?? []) {
     // Skip anyone who has since bought through another order.
-    const { data: owned } = await db.from('enrollments').select('status')
-      .eq('user_id', o.user_id).eq('course_id', o.course_id).eq('status', 'active').maybeSingle()
+    const owned = await ownsForLife(o.user_id, o.course_id)
     // Mark first so a crash can never cause a second email.
     await db.from('orders').update({ reminder_sent_at: new Date().toISOString() }).eq('id', o.id)
     if (!owned && (await sendAbandonedReminder(o.razorpay_order_id))) sent++

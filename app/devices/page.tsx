@@ -5,6 +5,8 @@ import { db } from '@/lib/db'
 import { getUser } from '@/lib/auth'
 import { removeDevice } from './actions'
 import { deviceLabel } from '@/lib/device-label'
+import { formatDateTime } from '@/lib/format'
+import ConfirmButton from '@/components/ConfirmButton'
 
 export const metadata: Metadata = { title: 'Your devices', robots: { index: false } }
 
@@ -37,14 +39,17 @@ export default async function DevicesPage({ searchParams }: { searchParams: Prom
             <div className="min-w-0 text-sm">
               <p className="truncate font-medium">{deviceLabel(d.user_agent)}</p>
               <p className="text-slate-500">
-                Last used {new Date(d.last_seen).toLocaleString('en-IN')}
-                {d.device_id === current && ' · this device'}
+                Last used {formatDateTime(d.last_seen)}
               </p>
             </div>
-            <form action={removeDevice}>
-              <input type="hidden" name="device" value={d.device_id} />
-              <button className="btn-ghost text-sm">Remove</button>
-            </form>
+            {d.device_id === current ? (
+              <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">This device</span>
+            ) : (
+              <form action={removeDevice}>
+                <input type="hidden" name="device" value={d.device_id} />
+                <ConfirmButton className="btn-ghost text-sm" message="Remove this device? You can remove only 2 devices in 30 days.">Remove</ConfirmButton>
+              </form>
+            )}
           </li>
         ))}
       </ul>

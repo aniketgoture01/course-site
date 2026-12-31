@@ -2,6 +2,7 @@ import 'server-only'
 import Razorpay from 'razorpay'
 import { db } from '@/lib/db'
 import { sendWelcome } from '@/lib/notify'
+import { endOfDayIST } from '@/lib/format'
 
 // Every handler runs only after the route calls getAdmin(). Each takes the posted form.
 type Handler = (f: FormData) => Promise<void>
@@ -15,7 +16,7 @@ const int = (f: FormData, k: string) => {
 const must = <T extends { error: { message: string } | null }>(r: T) => {
   if (r.error) throw new Error(r.error.message)
 }
-const date = (f: FormData, k: string) => (str(f, k) ? new Date(str(f, k)).toISOString() : null)
+const date = (f: FormData, k: string) => (str(f, k) ? endOfDayIST(str(f, k)) : null)
 
 export const adminActions: Record<string, Handler> = {
   async course(f) {
@@ -111,7 +112,8 @@ export const adminActions: Record<string, Handler> = {
   },
 
   async enroll(f) {
-    const { data: userId } = await db.rpc('find_user_by_email', { p_email: str(f, 'email') })
+    const { data: userId, error } = await db.rpc('find_user_by_email', { p_email: str(f, 'email') })
+    if (error) throw new Error(`Could not look up that email: ${error.message}`)
     if (!userId) throw new Error('No account with that email. The student must log in once first.')
     await db.from('profiles').upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true })
     must(await db.from('enrollments').upsert({

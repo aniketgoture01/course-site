@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { site } from '@/lib/site'
 
 export type HeaderCourse = { slug: string; title: string }
-export type HeaderUser = { name: string | null; email: string } | null
+export type HeaderUser = { name: string | null; email: string; isAdmin: boolean } | null
 
 function accountLabel(user: HeaderUser) {
   const first = user?.name?.trim().split(/\s+/)[0]
@@ -21,10 +21,11 @@ function mark(name: string) {
 export default function SiteHeader({ courses, user }: { courses: HeaderCourse[]; user: HeaderUser }) {
   const path = usePathname()
   const links = user
-    ? [{ href: '/my-courses', label: 'My courses' }, { href: '/account', label: accountLabel(user) }]
+    ? [...(user.isAdmin ? [{ href: '/admin', label: 'Admin' }] : []), { href: '/my-courses', label: 'My courses' }, { href: '/account', label: accountLabel(user) }]
     : [{ href: '/login', label: 'Log in' }]
   const [open, setOpen] = useState(false)
   const [explore, setExplore] = useState(false)
+  const exploreButton = useRef<HTMLButtonElement>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => { setOpen(false); setExplore(false) }, [path])
   useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current) }, [])
@@ -47,20 +48,30 @@ export default function SiteHeader({ courses, user }: { courses: HeaderCourse[];
           </span>
           <span className="hidden truncate text-lg font-bold tracking-tight sm:block">{site.name}</span>
         </Link>
-        <button
-          type="button"
-          className={`hidden items-center gap-1 rounded-full px-3 py-1.5 text-[15px] font-semibold text-white transition md:inline-flex ${explore ? 'bg-white/15' : 'hover:bg-white/15'}`}
-          aria-expanded={explore}
-          onMouseEnter={showExplore}
-          onMouseLeave={hideExplore}
-          onFocus={showExplore}
-          onBlur={hideExplore}
+        {/* The panel follows its button in the page, so Tab moves from one into the other. */}
+        <div
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) hideExplore() }}
+          onFocus={() => { if (closeTimer.current) clearTimeout(closeTimer.current) }}
+          onKeyDown={(e) => { if (e.key === 'Escape') { setExplore(false); exploreButton.current?.focus() } }}
         >
-          Explore
-          <svg viewBox="0 0 20 20" className={`h-4 w-4 transition duration-200 ${explore ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m5 8 5 5 5-5" />
-          </svg>
-        </button>
+          <button
+            ref={exploreButton}
+            type="button"
+            className={`hidden items-center gap-1 rounded-full px-3 py-1.5 text-[15px] font-semibold text-white transition md:inline-flex ${explore ? 'bg-white/15' : 'hover:bg-white/15'}`}
+            aria-expanded={explore}
+            aria-controls="explore-panel"
+            onMouseEnter={showExplore}
+            onMouseLeave={hideExplore}
+            // A keyboard press has no click count. Hovering has already opened it for a mouse.
+            onClick={(e) => { if (e.detail === 0 && explore) setExplore(false); else showExplore() }}
+          >
+            Explore
+            <svg viewBox="0 0 20 20" className={`h-4 w-4 transition duration-200 ${explore ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="m5 8 5 5 5-5" />
+            </svg>
+          </button>
+          <ExplorePanel courses={courses} user={user} open={explore} onEnter={showExplore} onLeave={hideExplore} />
+        </div>
         <SearchForm id="course-search" className="hidden md:flex" />
         <button
           type="button"
@@ -75,7 +86,6 @@ export default function SiteHeader({ courses, user }: { courses: HeaderCourse[];
           {links.map((l) => <NavLink key={l.href} href={l.href} label={l.label} path={path} />)}
         </div>
       </nav>
-      <ExplorePanel courses={courses} user={user} open={explore} onEnter={showExplore} onLeave={hideExplore} />
       {open && (
         <div id="site-menu" className="flex flex-col gap-3 border-t border-white/15 px-4 py-3 md:hidden">
           <SearchForm id="course-search-menu" />
@@ -111,6 +121,7 @@ function SearchForm({ id, className = '' }: { id: string; className?: string }) 
 function ExplorePanel({ courses, user, open, onEnter, onLeave }: { courses: HeaderCourse[]; user: HeaderUser; open: boolean; onEnter: () => void; onLeave: () => void }) {
   return (
     <div
+      id="explore-panel"
       className={`absolute left-0 right-0 top-full hidden origin-top border-t border-slate-200 bg-white text-slate-900 shadow-xl transition duration-200 md:block ${open ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-2 opacity-0'}`}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
@@ -128,17 +139,17 @@ function ExplorePanel({ courses, user, open, onEnter, onLeave }: { courses: Head
             {user ? (
               <>
                 <MenuCard href="/my-courses" title="My courses" detail="Continue watching" />
-                <MenuCard href="/account" title={accountLabel(user)} detail="Profile, password and invoices" />
+                <MenuCard href="/account" title={accountLabel(user)} detail="Profile, devices and invoices" />
               </>
             ) : (
-              <MenuCard href="/login" title="Log in" detail="Password or email code" />
+              <MenuCard href="/login" title="Log in" detail="We email you a code" />
             )}
           </ul>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-6 py-3">
         <p className="text-sm text-slate-600">Not sure where to begin?</p>
-        <Link href="/" className="rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-700">Browse all courses</Link>
+        <Link href="/" className="rounded-full bg-emerald-700 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-800">Browse all courses</Link>
       </div>
     </div>
   )

@@ -8,6 +8,12 @@ export function Flash({ ok, error }: { ok?: string; error?: string }) {
   return null
 }
 
+/** Shown when a list could not be read, so a failure never looks like an empty list. */
+export function LoadError({ error, what }: { error: { message: string } | null; what: string }) {
+  if (!error) return null
+  return <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">Could not load {what}: {error.message}</p>
+}
+
 /** Posts to /api/admin/<action>. Shows a wait label, and can ask before a delete. */
 export function AdminForm({
   action, children, className = '', confirmMessage,

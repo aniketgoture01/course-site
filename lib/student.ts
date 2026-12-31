@@ -9,6 +9,12 @@ export async function getEnrollment(userId: string, courseId: string) {
   return decideAccess({ isPreview: false, loggedIn: true, enrollment: data }).ok ? data : null
 }
 
+/** True when the course is theirs for good. Temporary access, even while it is active, can still be upgraded. */
+export async function ownsForLife(userId: string, courseId: string): Promise<boolean> {
+  const enrollment = await getEnrollment(userId, courseId)
+  return !!enrollment && !enrollment.expires_at
+}
+
 /** lesson_id -> progress row, for one user. Always filtered by user_id. */
 export async function getProgress(userId: string, lessonIds: string[]) {
   if (lessonIds.length === 0) return new Map<string, { position_seconds: number; completed: boolean; updated_at: string }>()

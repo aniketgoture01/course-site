@@ -12,7 +12,8 @@ export default function Terms() {
       <h2 className="text-xl font-semibold">What happens if you break these terms</h2>
       <p>We may suspend or close the account without a refund. State your exact process here.</p>
       <h2 className="text-xl font-semibold">Access period</h2>
-      <p>State whether access is for life or for a fixed period.</p>
+      <p>When you buy a course, you get lifetime access to it. There is no expiry date and nothing to renew. Access ends if your order is fully refunded or your account is closed for breaking these terms.</p>
+      <p>If we give you temporary access without a purchase, it ends on the date we set. You can buy the course after that to get lifetime access.</p>
       <h2 className="text-xl font-semibold">Governing law</h2>
       <p>These terms are governed by the laws of India. State the courts that have jurisdiction.</p>
     </PolicyPage>

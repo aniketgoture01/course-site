@@ -1,5 +1,6 @@
 import 'server-only'
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
+import { formatDate } from '@/lib/format'
 
 export type InvoiceOrder = {
   invoice_no: number
@@ -21,6 +22,9 @@ export type InvoiceOrder = {
 }
 
 const rs = (paise: number) => `Rs ${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+// The built-in PDF font has Latin letters only and throws on anything else, such as Devanagari.
+const printable = (s: string | null | undefined) =>
+  (s ?? '').replace(/[^\x20-\x7E\u00A0-\u00FF€–—‘’“”•…]/g, ' ').replace(/\s+/g, ' ').trim()
 const norm = (s: string | null | undefined) => (s ?? '').trim().toLowerCase()
 
 /**
@@ -42,11 +46,11 @@ export async function buildInvoice(o: InvoiceOrder): Promise<Uint8Array> {
   const bold = await doc.embedFont(StandardFonts.HelveticaBold)
   let y = 800
   const line = (text: string, opts: { b?: boolean; size?: number; x?: number } = {}) => {
-    page.drawText(text, { x: opts.x ?? 50, y, size: opts.size ?? 10, font: opts.b ? bold : font, color: rgb(0, 0, 0) })
+    page.drawText(printable(text), { x: opts.x ?? 50, y, size: opts.size ?? 10, font: opts.b ? bold : font, color: rgb(0, 0, 0) })
     y -= (opts.size ?? 10) + 6
   }
   const row = (label: string, value: string, b = false) => {
-    page.drawText(label, { x: 50, y, size: 10, font: b ? bold : font })
+    page.drawText(printable(label), { x: 50, y, size: 10, font: b ? bold : font })
     page.drawText(value, { x: 400, y, size: 10, font: b ? bold : font })
     y -= 16
   }
@@ -58,18 +62,18 @@ export async function buildInvoice(o: InvoiceOrder): Promise<Uint8Array> {
   if (seller.gstin) line(`GSTIN: ${seller.gstin}`)
   y -= 8
   line(`Invoice no: INV-${String(o.invoice_no).padStart(6, '0')}`)
-  line(`Date: ${new Date(o.paid_at).toLocaleDateString('en-IN')}`)
+  line(`Date: ${formatDate(o.paid_at)}`)
   if (o.razorpay_payment_id) line(`Payment ID: ${o.razorpay_payment_id}`)
   y -= 8
   line('Billed to', { b: true })
-  line(o.buyer_name || o.buyer_email)
+  line(printable(o.buyer_name) || o.buyer_email)
   line(o.buyer_email)
-  if (o.buyer_village || o.buyer_pincode) line([o.buyer_village, o.buyer_pincode].filter(Boolean).join(', '))
+  if (o.buyer_village || o.buyer_pincode) line([printable(o.buyer_village), o.buyer_pincode].filter(Boolean).join(', '))
   if (o.buyer_state) line(`Place of supply: ${o.buyer_state}`)
   if (o.buyer_gstin) line(`GSTIN: ${o.buyer_gstin}`)
   y -= 14
 
-  line(`${o.course_title}${seller.sac ? `  (SAC ${seller.sac})` : ''}`, { b: true })
+  line(`${printable(o.course_title) || 'Online course'}${seller.sac ? `  (SAC ${seller.sac})` : ''}`, { b: true })
   y -= 4
   row('Course fee', rs(o.base_paise))
   if (o.discount_paise > 0) row(`Discount${o.coupon_code ? ` (${o.coupon_code})` : ''}`, `- ${rs(o.discount_paise)}`)
