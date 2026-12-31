@@ -18,7 +18,7 @@ Maps each step of `aithingslab-tech-stack-setup.md` to what the code already doe
 - You do: everything (Vercel domain cards + registrar records). Use `www` for the live webhook URL.
 
 ## 4. Supabase (two projects, Mumbai)
-- Done in code: 6 migrations (RLS on every table, private `course-files` bucket, functions), `seed.sql`.
+- Done in code: 7 migrations (RLS on every table, private `course-files` bucket, functions), `seed.sql`.
 - You do, for staging first, then production:
   ```bash
   npx supabase login
@@ -26,8 +26,11 @@ Maps each step of `aithingslab-tech-stack-setup.md` to what the code already doe
   npx supabase db push
   ```
   Do not run `supabase init` (the config already exists). Run `seed.sql` on staging only.
-- You do: Auth → URL Configuration site URLs; paste `supabase/templates/otp.html` into **both** the Magic Link and
-  Confirm Signup templates; turn on daily backups (production); keep the spend cap on.
+- You do: Auth → URL Configuration site URLs. Paste `supabase/templates/otp.html` into both the Magic Link and
+  Confirm Signup templates. Paste `supabase/templates/recovery.html` into the Reset Password template and set
+  the subject to "Reset your password". Turn **Confirm email** off, so a new password account can sign in
+  immediately. The email-code login already proves the person can read that inbox. Turn on daily backups
+  (production) and keep the spend cap on.
 - Check: every table shows RLS enabled.
 
 ## 5. Resend

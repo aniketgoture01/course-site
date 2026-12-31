@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { formatINR } from '@/lib/pricing'
 import { signOut } from '@/app/login/actions'
+import PasswordForm from './PasswordForm'
 
 export const metadata: Metadata = { title: 'Account', robots: { index: false } }
 
@@ -53,7 +54,7 @@ export default async function AccountPage() {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="page-title">Account</h1>
-          <p className="mt-1 text-sm text-slate-600">Your details, devices, and invoices.</p>
+          <p className="mt-1 text-sm text-slate-600">Your details, password, devices, and invoices.</p>
         </div>
         <form action={signOut}>
           <button className="group inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400 active:translate-y-0 active:scale-[0.98]">
@@ -96,6 +97,14 @@ export default async function AccountPage() {
               </p>
             )}
           </div>
+        </section>
+
+        <section className="card">
+          <h2 className="font-semibold">Password</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Choose a password for {user.email}. At least 8 characters. You stay signed in on this device.
+          </p>
+          <PasswordForm />
         </section>
 
         <section className="card">
