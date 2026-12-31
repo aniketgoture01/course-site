@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { db } from '@/lib/db'
 import { getUser } from '@/lib/auth'
 import { removeDevice } from './actions'
-import { deviceLabel, isWatching } from '@/lib/device-label'
+import { deviceLabel, deviceSlot, isWatching } from '@/lib/device-label'
 import { formatDateTime } from '@/lib/format'
 import DeviceBadges from '@/components/DeviceBadges'
 import { MAX_DEVICES } from '@/lib/site'
@@ -23,14 +23,18 @@ export default async function DevicesPage({ searchParams }: { searchParams: Prom
       .eq('user_id', user.id).order('last_seen', { ascending: false }),
     db.from('playback_locks').select('device_id, last_seen').eq('user_id', user.id).maybeSingle(),
   ])
-  const mine = (devices ?? []).some((d: any) => d.device_id === current)
+  const slot = deviceSlot(devices?.length ?? 0, (devices ?? []).some((d: any) => d.device_id === current))
 
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-bold">{mine ? 'Your devices' : 'Device limit reached'}</h1>
+      <h1 className="text-2xl font-bold">{slot === 'full' ? 'Device limit reached' : 'Your devices'}</h1>
       <p className="mt-2 text-slate-600">
         Each account works on up to {MAX_DEVICES} devices.
-        {!mine && ' Remove one below to use this device.'}
+        {slot === 'full' && ' Remove one below to use this device.'}
+        {slot === 'free' && ' This browser is not on the list yet. It is added when you play a paid lesson.'}
+      </p>
+      <p className="mt-2 text-sm text-slate-600">
+        Each browser, browser profile or incognito window counts as a separate device. Logging out does not free its place.
       </p>
       {sp.error === 'limit' && (
         <p role="alert" className="mt-4 rounded bg-amber-50 p-3 text-sm text-amber-800">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { isWatching } from '@/lib/device-label'
+import { deviceSlot, isWatching } from '@/lib/device-label'
+import { MAX_DEVICES } from '@/lib/site'
 
 const now = Date.parse('2026-12-31T11:00:00Z')
 const lock = (secondsAgo: number) => ({ device_id: 'd1', last_seen: new Date(now - secondsAgo * 1000).toISOString() })
@@ -17,5 +18,18 @@ describe('isWatching', () => {
   })
   it('is false when nothing has been played', () => {
     expect(isWatching(null, 'd1', now)).toBe(false)
+  })
+})
+
+describe('deviceSlot', () => {
+  it('is listed when this browser is registered, even with every slot used', () => {
+    expect(deviceSlot(MAX_DEVICES, true)).toBe('listed')
+  })
+  it('is free, not full, when this browser is missing but slots remain', () => {
+    expect(deviceSlot(2, false)).toBe('free')
+    expect(deviceSlot(MAX_DEVICES - 1, false)).toBe('free')
+  })
+  it('is full when this browser is missing and every slot is used', () => {
+    expect(deviceSlot(MAX_DEVICES, false)).toBe('full')
   })
 })
