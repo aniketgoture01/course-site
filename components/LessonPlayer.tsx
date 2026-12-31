@@ -42,8 +42,10 @@ function loadPlayerApi(): Promise<void> {
 /**
  * The video ID never reaches the page. Pressing Play asks the server for a
  * short-lived code, then renders the iframe. When `track` is true (enrolled
- * students) the position is saved every 30 seconds, on pause, at the end, and when
- * the student leaves the lesson. `autoStart` asks for the code without a second click.
+ * students) the position is saved every 30 seconds while playing, on pause, at the end,
+ * and when the student leaves the lesson. Only one device plays at a time: those reports
+ * hold the place while playing and free it otherwise, and "Play here instead" takes it.
+ * `autoStart` asks for the code without a second click.
  */
 export default function LessonPlayer({
   lessonId, track = false, startAt = 0, title, completed = false, autoStart = false,
@@ -51,6 +53,7 @@ export default function LessonPlayer({
   const [src, setSrc] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [elsewhere, setElsewhere] = useState(false)
   const iframe = useRef<HTMLIFrameElement>(null)
   const player = useRef<VdoPlayerApi | null>(null)
   const router = useRouter()
@@ -59,12 +62,17 @@ export default function LessonPlayer({
   const done = useRef(completed)
   const started = useRef(false)
 
-  async function play() {
-    setLoading(true); setError(null)
+  async function play(takeOver = false) {
+    setLoading(true); setError(null); setElsewhere(false)
     try {
-      const res = await fetch(`/api/lessons/${lessonId}/play`, { method: 'POST' })
+      const res = await fetch(`/api/lessons/${lessonId}/play`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ takeOver }),
+      })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
+        setElsewhere(data.error === 'playing_elsewhere')
         setError(MESSAGES[data.error] ?? 'Something went wrong. Please try again.')
         return
       }
@@ -88,25 +96,38 @@ export default function LessonPlayer({
     let timer: ReturnType<typeof setInterval> | undefined
     let stopped = false
     let lastPosition = 0
+    let playing = false
+    let blocked = false // another device took over, so this one must not report until it plays again
 
-    async function save() {
-      const v = player.current?.video
-      if (!v || stopped) return
-      await send(v.currentTime || 0, v.duration || undefined)
+    // One report at a time, so a quick pause and play reach the server in that order.
+    let queue: Promise<void> = Promise.resolve()
+    function save() {
+      queue = queue.then(async () => {
+        const v = player.current?.video
+        if (!v || stopped) return
+        await send(v.currentTime || lastPosition || resumeAt.current, v.duration || undefined, playing)
+      })
     }
 
-    async function send(position: number, duration?: number) {
+    async function send(position: number, duration: number | undefined, isPlaying: boolean) {
       const res = await fetch(`/api/lessons/${lessonId}/progress`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ position, duration }),
+        body: JSON.stringify({ position, duration, playing: isPlaying }),
         keepalive: true, // lets the last save finish while the page is closing
       }).catch(() => null)
       if (!res) return
       const data = await res.json().catch(() => ({}))
       if (data.error === 'playing_elsewhere' && !stopped) {
+        blocked = true
+        playing = false
         player.current?.video.pause()
         setError(MESSAGES.playing_elsewhere)
+        setElsewhere(true)
+      } else if (res.ok && blocked && !stopped) {
+        blocked = false
+        setError(null)
+        setElsewhere(false)
       }
       if (data.completed && !done.current) {
         done.current = true
@@ -117,7 +138,7 @@ export default function LessonPlayer({
     // The position is remembered as it plays, because the player is gone by the time we leave.
     let duration: number | undefined
     function saveOnLeave() {
-      if (!stopped && lastPosition > 0) void send(lastPosition, duration)
+      if (!stopped && !blocked) void send(lastPosition || resumeAt.current, duration, false)
     }
 
     loadPlayerApi().then(() => {
@@ -131,14 +152,17 @@ export default function LessonPlayer({
         lastPosition = p.video.currentTime || lastPosition
         duration = p.video.duration || duration
       })
-      p.video.addEventListener('pause', save)
-      p.video.addEventListener('ended', save)
-      timer = setInterval(save, 30_000)
+      p.video.addEventListener('play', () => { playing = true; save() })
+      const onStop = () => { playing = false; if (!blocked) save() }
+      p.video.addEventListener('pause', onStop)
+      p.video.addEventListener('ended', onStop)
+      timer = setInterval(() => { if (playing) save() }, 30_000)
     }).catch(() => undefined)
 
     window.addEventListener('pagehide', saveOnLeave)
     return () => {
       saveOnLeave()
+      if (lastPosition > 0) resumeAt.current = lastPosition // "Play here instead" reloads the player
       stopped = true
       window.removeEventListener('pagehide', saveOnLeave)
       if (timer) clearInterval(timer)
@@ -151,6 +175,7 @@ export default function LessonPlayer({
       <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-slate-900">
         {src ? (
           <iframe
+            key={src}
             ref={iframe}
             src={src}
             title={title}
@@ -160,7 +185,7 @@ export default function LessonPlayer({
           />
         ) : (
           <button
-            onClick={play}
+            onClick={() => play()}
             disabled={loading}
             className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white"
             aria-label={`Play ${title}`}
@@ -170,7 +195,16 @@ export default function LessonPlayer({
           </button>
         )}
       </div>
-      {error && <p role="alert" className="mt-2 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && (
+        <div role="alert" className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded bg-red-50 p-3 text-sm text-red-700">
+          <p>{error}</p>
+          {elsewhere && (
+            <button type="button" className="btn-ghost text-sm" disabled={loading} onClick={() => play(true)}>
+              Play here instead
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

@@ -9,7 +9,7 @@ import { postVdoCipher } from '@/lib/vdocipher'
 const fail = (error: string, status: number) => Response.json({ error }, { status })
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!UUID.test(id)) return fail('not_found', 404)
 
@@ -53,6 +53,11 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       p_user: user.id, p_device: device, p_agent: h.get('user-agent'),
     })
     if (!known) return fail('device_limit', 403)
+    // "Play here instead" moves playback to this device. The other one stops at its next report.
+    const asked = await req.json().catch(() => null)
+    if (asked?.takeOver === true) {
+      await db.from('playback_locks').upsert({ user_id: user.id, device_id: device, last_seen: new Date().toISOString() })
+    }
     const { data: free } = await db.rpc('claim_playback', { p_user: user.id, p_device: device })
     if (!free) return fail('playing_elsewhere', 409)
   }

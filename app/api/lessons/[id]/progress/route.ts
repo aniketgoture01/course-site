@@ -5,7 +5,7 @@ import { getUser } from '@/lib/auth'
 import { decideAccess, isComplete } from '@/lib/access'
 
 const fail = (error: string, status: number) => Response.json({ error }, { status })
-const body = z.object({ position: z.number().min(0).max(86_400), duration: z.number().min(0).max(86_400).optional() })
+const body = z.object({ position: z.number().min(0).max(86_400), duration: z.number().min(0).max(86_400).optional(), playing: z.boolean().optional() })
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -34,6 +34,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // Keeps the playback lock alive, and tells a second device to stop.
   const { data: free } = await db.rpc('claim_playback', { p_user: user.id, p_device: device })
   if (!free) return fail('playing_elsewhere', 409)
+  // Paused, finished or left: another device may play straight away.
+  if (parsed.data.playing === false) {
+    await db.from('playback_locks').delete().eq('user_id', user.id).eq('device_id', device)
+  }
 
   const position = Math.floor(parsed.data.position)
   const duration = parsed.data.duration || lesson.duration_seconds || 0
