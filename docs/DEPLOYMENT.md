@@ -7,7 +7,7 @@ Maps each step of `aithingslab-tech-stack-setup.md` to what the code already doe
 - You do: confirm you own `aithingslab.com` (it showed a GoDaddy sale page on 29 Dec 2026). Everything below needs it.
 
 ## 1. Local project
-- Done in code: app, `vercel.json` (region `bom1`, two cron jobs), `.gitignore` covers `.env*.local`, `env/*.env`.
+- Done in code: app, `vercel.json` (region `bom1`, two daily cron jobs, so it deploys on Vercel's Hobby plan), `.gitignore` covers `.env*.local`, `env/*.env`.
 - You do: `npm install` on a machine where Node is allowed, then `npm run setup:local` (README).
 
 ## 2. GitHub and Vercel
